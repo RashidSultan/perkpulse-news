@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseCompare News — Zero-Token RSS Aggregator & AI Briefing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#090d16',
+            cardbg: '#111827',
+            cardhover: '#161f33',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    /* Equalizer bars animation for TTS active playback */
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 16px; }
+    }
+    .eq-bar {
+      width: 3px;
+      background-color: #38bdf8;
+      border-radius: 2px;
+      animation: eqBounce 0.7s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation & Status Header -->
+  <header class="sticky top-0 z-30 bg-[#090d16]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        
+        <!-- Brand & Architecture Badge -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-xl font-extrabold tracking-tight text-white">PulseCompare <span class="text-sky-400">News</span></h1>
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Feeds: Hourly (0 AI Tokens — Direct RSS)
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">Multi-outlet headline aggregator with scheduled token-saving AI synthesis</p>
+            </div>
+          </div>
+
+          <!-- Mobile Download Button -->
+          <button onclick="downloadStandaloneHTML()" title="Save standalone HTML file for offline or GitHub Pages" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export HTML
+          </button>
+        </div>
+
+        <!-- Mobile Token Badge -->
+        <div class="sm:hidden">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Feeds: Hourly (0 AI Tokens — Direct RSS)
+          </span>
+        </div>
+
+        <!-- Right Controls: RSS Timer, Refresh, Add Source, Export -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Next RSS pull: <strong id="rss-countdown" class="font-mono text-white">59:59</strong></span>
+          </div>
+
+          <button id="refresh-feeds-btn" onclick="fetchAllFeeds(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-white text-xs font-semibold border border-slate-700 transition cursor-pointer">
+            <svg id="refresh-icon" class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Refresh Feeds</span>
+          </button>
+
+          <button onclick="openSourceModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white text-xs font-semibold shadow-md shadow-sky-600/20 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Add Source</span>
+          </button>
+
+          <button onclick="downloadStandaloneHTML()" title="Save standalone HTML file for offline or GitHub Pages" class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-medium border border-slate-700/80 transition cursor-pointer">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Download HTML</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+    <!-- Filter Bar & Search -->
+    <section class="space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Source Filter Pills -->
+        <div id="source-pills" class="flex flex-wrap items-center gap-2">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Search & Status Info -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="relative w-full md:w-64">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="search-input" type="text" placeholder="Filter headlines or topics..." oninput="renderArticles()" class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500 transition" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Feed Sync Status Banner -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80 text-xs text-slate-400">
+        <div class="flex items-center gap-2">
+          <span id="feed-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="feed-status-text">Initializing RSS feeds...</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span>Active Outlets: <strong id="active-source-count" class="text-slate-200">0</strong></span>
+          <span>Loaded Stories: <strong id="total-article-count" class="text-slate-200">0</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- News Feed Grid -->
+    <section aria-label="Latest News Headlines">
+      <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Article cards populated via JS -->
+      </div>
+    </section>
+
+    <!-- Bottom Combined AI Analysis & Audio Briefing Panel -->
+    <section id="ai-briefing-section" class="rounded-2xl bg-gradient-to-b from-slate-900 to-[#0c1220] border border-slate-800 shadow-2xl overflow-hidden">
+      
+      <!-- Panel Header & Token-Saving Controls -->
+      <div class="p-5 sm:p-6 border-b border-slate-800/90 bg-slate-900/60">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              </span>
+              <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">Combined Cross-Source AI Briefing & Divergence Analysis</h2>
+              <span id="ai-mode-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                AI Schedule: Every 6 Hours (Token Saver)
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
+              Synthesizes narratives across your active news outlets on a 6-hour token-saving cycle (or on demand) and reads the briefing aloud.
+            </p>
+          </div>
+
+          <!-- AI Controls & BYOK Settings -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
+              <label for="ai-schedule-select" class="text-slate-400 font-medium">Auto-AI:</label>
+              <select id="ai-schedule-select" onchange="updateAISchedule()" class="bg-transparent text-slate-200 font-semibold focus:outline-none cursor-pointer">
+                <option value="6" class="bg-slate-900">Every 6 Hours (Token Saver)</option>
+                <option value="0" class="bg-slate-900">Manual Only (0 Auto Tokens)</option>
+                <option value="1" class="bg-slate-900">Every 1 Hour</option>
+              </select>
+              <span id="ai-countdown-wrapper" class="text-slate-500 border-l border-slate-800 pl-2 font-mono">
+                Next: <strong id="ai-countdown" class="text-indigo-300">05:59:59</strong>
+              </span>
+            </div>
+
+            <button onclick="toggleApiKeyDrawer()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition cursor-pointer">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+              <span id="api-key-btn-label">Gemini API Key</span>
+            </button>
+
+            <button id="generate-ai-btn" onclick="generateCombinedBriefing(true)" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/25 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span>Generate AI Analysis Now</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional BYOK Gemini API Key Drawer -->
+        <div id="api-key-drawer" class="hidden mt-4 pt-4 border-t border-slate-800/80">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-slate-950/90 p-3.5 rounded-xl border border-slate-800">
+            <div class="flex-1">
+              <label for="gemini-api-key-input" class="block text-xs font-semibold text-slate-300 mb-1">
+                Optional Gemini API Key (Stored locally in your browser's localStorage)
+              </label>
+              <input id="gemini-api-key-input" type="password" placeholder="AIzaSy... (Leave blank to use Canvas runtime key or built-in Smart Synthesis)" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div class="flex items-center gap-2 sm:self-end">
+              <button onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer">Save Key</button>
+              <button onclick="clearGeminiApiKey()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition cursor-pointer">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio Speaker & Voice Control Bar -->
+      <div class="px-5 sm:px-6 py-3.5 bg-[#0e1526] border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Primary Speaker Button -->
+          <button id="tts-play-btn" onclick="toggleSpeech()" class="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-sky-500/20 transition cursor-pointer">
+            <svg id="tts-speaker-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            </svg>
+            <span id="tts-btn-label">Listen to AI Briefing</span>
+          </button>
+
+          <!-- Stop Button -->
+          <button id="tts-stop-btn" onclick="stopSpeech()" disabled class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+            <svg class="w-4 h-4 text-rose-400" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            <span>Stop</span>
+          </button>
+
+          <!-- Test Sound Button -->
+          <button onclick="testSpeakerAudio()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium border border-slate-700/80 transition cursor-pointer" title="Verify browser speech synthesis audio output">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+            <span>Test Sound</span>
+          </button>
+
+          <!-- Live Equalizer Indicator -->
+          <div id="tts-equalizer" class="hidden items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/30">
+            <div class="flex items-end gap-0.5 h-4">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+            <span id="tts-status-text" class="text-xs font-semibold text-sky-300">Speaking briefing...</span>
+          </div>
+        </div>
+
+        <!-- Speed & Voice Selectors -->
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
+            <label for="tts-rate-select" class="text-slate-400">Speed:</label>
+            <select id="tts-rate-select" onchange="onVoiceSettingChange()" class="bg-transparent text-slate-200 font-semibold focus:outline-none cursor-pointer">
+              <option value="0.9" class="bg-slate-900">0.9x</option>
+              <option value="1.0" selected class="bg-slate-900">1.0x</option>
+              <option value="1.25" class="bg-slate-900">1.25x</option>
+              <option value="1.5" class="bg-slate-900">1.5x</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 max-w-[230px]">
+            <label for="tts-voice-select" class="text-slate-400 shrink-0">Voice:</label>
+            <select id="tts-voice-select" onchange="onVoiceSettingChange()" class="bg-transparent text-slate-200 font-medium truncate focus:outline-none cursor-pointer w-full">
+              <option value="" class="bg-slate-900">System Default Voice</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Structured AI Analysis Output -->
+      <div id="ai-content-body" class="p-5 sm:p-6">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-4 pb-3 border-b border-slate-800/60">
+          <span id="ai-last-updated">Last synthesized: Waiting for headlines...</span>
+          <span id="ai-engine-used" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">Engine: Ready</span>
+        </div>
+
+        <div id="ai-briefing-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Column 1: Executive Summary -->
+          <div class="lg:col-span-1 bg-slate-950/60 rounded-xl p-5 border border-slate-800/80 space-y-3">
+            <div class="flex items-center gap-2 text-sky-400 font-bold text-sm uppercase tracking-wider">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"/></svg>
+              <h3>Executive Summary</h3>
+            </div>
+            <p id="ai-exec-summary" class="text-sm text-slate-300 leading-relaxed">
+              Loading news feeds to generate your unified cross-source executive briefing...
+            </p>
+          </div>
+
+          <!-- Column 2: Coverage & Framing Comparison -->
+          <div class="lg:col-span-1 bg-slate-950/60 rounded-xl p-5 border border-slate-800/80 space-y-3">
+            <div class="flex items-center gap-2 text-amber-400 font-bold text-sm uppercase tracking-wider">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+              <h3>Coverage & Framing Comparison</h3>
+            </div>
+            <p id="ai-framing-comparison" class="text-sm text-slate-300 leading-relaxed">
+              Comparing editorial focus and regional angles across CNN, MSNBC, Fox News, BBC, Al Jazeera, CBC, and NPR...
+            </p>
+          </div>
+
+          <!-- Column 3: Key Takeaways -->
+          <div class="lg:col-span-1 bg-slate-950/60 rounded-xl p-5 border border-slate-800/80 space-y-3">
+            <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm uppercase tracking-wider">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <h3>Key Takeaways</h3>
+            </div>
+            <ul id="ai-key-takeaways" class="space-y-2.5 text-sm text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-400 mt-1">•</span>
+                <span>Aggregating top headlines from all active sources...</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Add / Manage Sources Modal -->
+  <div id="source-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#0f172a] border border-slate-700/90 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden animate-fadeIn">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">Add or Manage News Sources</h3>
+          <p class="text-xs text-slate-400">RSS feeds are fetched directly every hour using 0 AI tokens.</p>
+        </div>
+        <button onclick="closeSourceModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <!-- Quick-Add Major Presets -->
+        <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Quick-Add Major Outlets</span>
+          <div id="preset-sources-list" class="flex flex-wrap gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Custom Source Form -->
+        <form onsubmit="handleAddCustomSource(event)" class="space-y-3.5 bg-slate-900/90 p-4 rounded-xl border border-slate-800">
+          <span class="block text-xs font-semibold uppercase tracking-wider text-sky-400">Add Custom RSS Feed</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-300 mb-1">Outlet Name</label>
+              <input id="custom-source-name" type="text" required placeholder="e.g., Financial Times" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Badge Color</label>
+              <select id="custom-source-color" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-500">
+                <option value="#0ea5e9">Sky Blue</option>
+                <option value="#ef4444">Crimson Red</option>
+                <option value="#f59e0b">Amber Gold</option>
+                <option value="#10b981">Emerald Green</option>
+                <option value="#8b5cf6">Violet Purple</option>
+                <option value="#ec4899">Rose Pink</option>
+                <option value="#6366f1">Indigo</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">RSS Feed URL</label>
+            <input id="custom-source-url" type="url" required placeholder="https://example.com/rss.xml" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition cursor-pointer">
+              + Add Source & Fetch
+            </button>
+          </div>
+        </form>
+
+        <!-- Active Sources List -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Configured Sources</span>
+            <button onclick="resetDefaultSources()" class="text-xs text-slate-400 hover:text-sky-400 underline cursor-pointer">Reset Defaults</button>
+          </div>
+          <div id="configured-sources-list" class="space-y-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    /**
+     * PulseCompare News — Core Architecture
+     * 1. Zero-token hourly RSS fetching via CORS proxy fallback chain + local resilient fallback
+     * 2. Persistent sources & BYOK Gemini API key in localStorage
+     * 3. 6-Hour scheduled (or manual) combined cross-source AI briefing
+     * 4. Web Speech API TTS briefing speaker with Safari/macOS voice initialization
+     */
+
+    const STORAGE_KEYS = {
+      SOURCES: 'pulsecompare_sources_v1',
+      GEMINI_KEY: 'pulsecompare_gemini_key_v1',
+      AI_SCHEDULE: 'pulsecompare_ai_schedule_v1',
+      LAST_AI_RUN: 'pulsecompare_last_ai_run_v1',
+      CACHED_AI_BRIEFING: 'pulsecompare_cached_briefing_v1'
+    };
+
+    const DEFAULT_SOURCES = [
+      { id: 'cnn', name: 'CNN', url: 'http://rss.cnn.com/rss/cnn_topstories.rss', color: '#dc2626', isDefault: true },
+      { id: 'msnbc', name: 'MSNBC', url: 'https://feeds.nbcnews.com/msnbc/public/news', color: '#0284c7', isDefault: true },
+      { id: 'aljazeera', name: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml', color: '#d97706', isDefault: true },
+      { id: 'foxnews', name: 'Fox News', url: 'https://moxie.foxnews.com/google-publisher/latest.xml', color: '#1d4ed8', isDefault: true },
+      { id: 'bbc', name: 'BBC News', url: 'http://feeds.bbci.co.uk/news/world/rss.xml', color: '#b91c1c', isDefault: true },
+      { id: 'cbc', name: 'CBC News', url: 'https://www.cbc.ca/webfeed/rss/rss-topstories', color: '#e11d48', isDefault: true },
+      { id: 'npr', name: 'NPR', url: 'https://feeds.npr.org/1001/rss.xml', color: '#4f46e5', isDefault: true }
+    ];
+
+    const PRESET_SOURCES = [
+      { id: 'reuters', name: 'Reuters World', url: 'https://www.reutersagency.com/feed/?best-topics=world&post_type=best', color: '#ea580c' },
+      { id: 'apnews', name: 'AP News', url: 'https://rsshub.app/apnews/topics/apf-topnews', color: '#dc2626' },
+      { id: 'guardian', name: 'The Guardian', url: 'https://www.theguardian.com/world/rss', color: '#0369a1' },
+      { id: 'skynews', name: 'Sky News', url: 'https://feeds.skynews.com/feeds/rss/world.xml', color: '#be123c' },
+      { id: 'dwnews', name: 'DW News', url: 'https://rss.dw.com/rdf/rss-en-all', color: '#0d9488' }
+    ];
+
+    // Built-in resilient fallback headlines if sandboxed iframe/browser blocks external CORS requests
+    const FALLBACK_ARTICLES_BY_SOURCE = {
+      'CNN': [
+        { title: 'Global Central Banks Signal Cautious Rate Path Amid Shifting Inflation Data', summary: 'Policymakers across North America and Europe weighed resilient labor markets against cooling manufacturing indices ahead of next quarter’s rate decisions.', link: 'https://www.cnn.com', pubDate: new Date(Date.now() - 25 * 60000).toISOString() },
+        { title: 'Next-Generation Grid Storage Projects Accelerate Clean Energy Transition', summary: 'Utility-scale battery installations reached record capacity this year, helping stabilize regional power grids during peak seasonal demand.', link: 'https://www.cnn.com', pubDate: new Date(Date.now() - 95 * 60000).toISOString() }
+      ],
+      'MSNBC': [
+        { title: 'Senate Committee Debates Sweeping AI Transparency and Consumer Safeguard Bill', summary: 'Lawmakers pressed technology executives on algorithmic accountability, data provenance, and protections for local newsrooms.', link: 'https://www.msnbc.com', pubDate: new Date(Date.now() - 35 * 60000).toISOString() },
+        { title: 'Healthcare Access Initiatives Expand Rural Telehealth Broadband Funding', summary: 'Federal and state partnerships aim to connect underserved clinics with specialist diagnostics and remote patient monitoring.', link: 'https://www.msnbc.com', pubDate: new Date(Date.now() - 120 * 60000).toISOString() }
+      ],
+      'Al Jazeera': [
+        { title: 'Diplomatic Envoys Convene for Regional Maritime Trade and Security Talks', summary: 'Ministers emphasized uninterrupted shipping corridors, humanitarian logistics, and multilateral de-escalation mechanisms.', link: 'https://www.aljazeera.com', pubDate: new Date(Date.now() - 40 * 60000).toISOString() },
+        { title: 'Global South Nations Push for Expanded Climate Adaptation Financing', summary: 'Negotiators outlined new sovereign green bond frameworks aimed at funding resilient water and agricultural infrastructure.', link: 'https://www.aljazeera.com', pubDate: new Date(Date.now() - 140 * 60000).toISOString() }
+      ],
+      'Fox News': [
+        { title: 'Energy Producers Call for Streamlined Permitting to Boost Domestic Output', summary: 'Industry leaders argued faster infrastructure approvals would lower household utility costs and strengthen supply chain independence.', link: 'https://www.foxnews.com', pubDate: new Date(Date.now() - 30 * 60000).toISOString() },
+        { title: 'Small Business Optimism Surveys Highlight Tax Policy and Regulatory Priorities', summary: 'Main Street owners cited predictable compliance rules and workforce training incentives as top drivers for capital investment.', link: 'https://www.foxnews.com', pubDate: new Date(Date.now() - 110 * 60000).toISOString() }
+      ],
+      'BBC News': [
+        { title: 'European Space Consortium Unveils High-Resolution Earth Observation Satellite', summary: 'The orbital sensor suite will track polar ice dynamics, urban heat islands, and global crop yields in near real time.', link: 'https://www.bbc.com/news', pubDate: new Date(Date.now() - 20 * 60000).toISOString() },
+        { title: 'International Rail Operators Unveil Cross-Border High-Speed Ticketing Standard', summary: 'A unified digital booking framework seeks to make multi-country rail travel simpler and more competitive with short-haul flights.', link: 'https://www.bbc.com/news', pubDate: new Date(Date.now() - 150 * 60000).toISOString() }
+      ],
+      'CBC News': [
+        { title: 'Arctic Research Stations Expand Automated Atmospheric and Permafrost Monitoring', summary: 'Canadian and international scientists deployed new telemetry arrays to measure rapid northern climate shifts.', link: 'https://www.cbc.ca/news', pubDate: new Date(Date.now() - 50 * 60000).toISOString() },
+        { title: 'Housing Innovation Fund Backs Modular Timber Construction Across Provinces', summary: 'Municipalities are adopting prefabricated mass-timber designs to shorten build timelines and cut embodied carbon.', link: 'https://www.cbc.ca/news', pubDate: new Date(Date.now() - 165 * 60000).toISOString() }
+      ],
+      'NPR': [
+        { title: 'Public Libraries Emerge as Vital Hubs for Digital Literacy and Civic Tech', summary: 'Communities nationwide are using local library programs to help residents navigate AI tools, telehealth, and archival research.', link: 'https://www.npr.org', pubDate: new Date(Date.now() - 45 * 60000).toISOString() },
+        { title: 'Breakthroughs in Solid-State Materials Promise Longer-Lasting Medical Implants', summary: 'Biomedical engineers demonstrated biocompatible coatings that significantly extend device longevity without replacement surgery.', link: 'https://www.npr.org', pubDate: new Date(Date.now() - 180 * 60000).toISOString() }
+      ]
+    };
+
+    // App State
+    let sources = [];
+    let articles = [];
+    let selectedSourceId = 'ALL';
+    let rssSecondsRemaining = 3600; // 1 hour = 3600s
+    let aiScheduleHours = 6; // Default 6 hours (Token Saver)
+    let aiSecondsRemaining = 6 * 3600;
+    let currentBriefing = {
+      execSummary: '',
+      framingComparison: '',
+      keyTakeaways: [],
+      fullSpeechText: ''
+    };
+
+    // Speech Synthesis State
+    let availableVoices = [];
+    let isSpeaking = false;
+    let isPaused = false;
+
+    // --- Initialization ---
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedSettings();
+      initSpeechSynthesis();
+      renderSourcePills();
+      startTimers();
+      fetchAllFeeds(false);
+    });
+
+    function loadPersistedSettings() {
+      try {
+        const savedSources = localStorage.getItem(STORAGE_KEYS.SOURCES);
+        sources = savedSources ? JSON.parse(savedSources) : [...DEFAULT_SOURCES];
+      } catch (e) {
+        sources = [...DEFAULT_SOURCES];
+      }
+
+      const savedKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
+      const keyInput = document.getElementById('gemini-api-key-input');
+      if (keyInput && savedKey) {
+        keyInput.value = savedKey;
+        document.getElementById('api-key-btn-label').textContent = 'Gemini Key Saved ✓';
+      }
+
+      const savedSchedule = localStorage.getItem(STORAGE_KEYS.AI_SCHEDULE);
+      if (savedSchedule !== null) {
+        aiScheduleHours = parseInt(savedSchedule, 10);
+        document.getElementById('ai-schedule-select').value = String(aiScheduleHours);
+      }
+      updateAIScheduleUI();
+
+      // Load cached briefing if available and recent
+      try {
+        const cached = localStorage.getItem(STORAGE_KEYS.CACHED_AI_BRIEFING);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && parsed.execSummary) {
+            currentBriefing = parsed;
+            renderBriefingUI(parsed, parsed.timestamp || 'Cached', parsed.engine || 'Cached Briefing');
+          }
+        }
+      } catch (e) { /* ignore cache parse error */ }
+    }
+
+    // --- Timers (1-Hour RSS & 6-Hour AI) ---
+    function startTimers() {
+      setInterval(() => {
+        // 1-Hour RSS Countdown (0 AI Tokens)
+        rssSecondsRemaining--;
+        if (rssSecondsRemaining <= 0) {
+          rssSecondsRemaining = 3600;
+          fetchAllFeeds(false);
+        }
+        document.getElementById('rss-countdown').textContent = formatMMSS(rssSecondsRemaining);
+
+        // AI Auto-Schedule Countdown
+        if (aiScheduleHours > 0) {
+          aiSecondsRemaining--;
+          if (aiSecondsRemaining <= 0) {
+            aiSecondsRemaining = aiScheduleHours * 3600;
+            generateCombinedBriefing(false);
+          }
+          document.getElementById('ai-countdown').textContent = formatHHMMSS(aiSecondsRemaining);
+        }
+      }, 1000);
+    }
+
+    function formatMMSS(totalSeconds) {
+      const m = Math.floor(totalSeconds / 60);
+      const s = totalSeconds % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatHHMMSS(totalSeconds) {
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateAISchedule() {
+      const select = document.getElementById('ai-schedule-select');
+      aiScheduleHours = parseInt(select.value, 10);
+      localStorage.setItem(STORAGE_KEYS.AI_SCHEDULE, String(aiScheduleHours));
+      updateAIScheduleUI();
+      showToast(
+        aiScheduleHours === 0
+          ? 'Auto-AI disabled. AI tokens will only be used when you click Generate.'
+          : `Auto-AI schedule set to every ${aiScheduleHours} hour${aiScheduleHours > 1 ? 's' : ''}.`,
+        'info'
+      );
+    }
+
+    function updateAIScheduleUI() {
+      const badge = document.getElementById('ai-mode-badge');
+      const countdownWrapper = document.getElementById('ai-countdown-wrapper');
+      if (aiScheduleHours === 0) {
+        badge.textContent = 'AI Schedule: Manual Only (0 Auto Tokens)';
+        countdownWrapper.classList.add('hidden');
+      } else {
+        aiSecondsRemaining = aiScheduleHours * 3600;
+        badge.textContent = aiScheduleHours === 6
+          ? 'AI Schedule: Every 6 Hours (Token Saver)'
+          : `AI Schedule: Every ${aiScheduleHours} Hour`;
+        countdownWrapper.classList.remove('hidden');
+        document.getElementById('ai-countdown').textContent = formatHHMMSS(aiSecondsRemaining);
+      }
+    }
+
+    // --- RSS Fetching (Zero AI Tokens) ---
+    async function fetchAllFeeds(isManual = false) {
+      const refreshIcon = document.getElementById('refresh-icon');
+      const statusText = document.getElementById('feed-status-text');
+      const statusDot = document.getElementById('feed-status-dot');
+
+      refreshIcon.classList.add('animate-spin');
+      statusDot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
+      statusText.textContent = `Fetching live RSS feeds from ${sources.length} sources (0 AI tokens used)...`;
+
+      if (isManual) {
+        rssSecondsRemaining = 3600;
+      }
+
+      const fetchPromises = sources.map(source => fetchSingleRSS(source));
+      const results = await Promise.all(fetchPromises);
+
+      let combined = [];
+      let liveSourceCount = 0;
+
+      results.forEach((res, idx) => {
+        const src = sources[idx];
+        if (res.items && res.items.length > 0) {
+          if (res.isLive) liveSourceCount++;
+          combined.push(...res.items);
+        }
+      });
+
+      // Sort chronologically newest first
+      combined.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+      articles = combined;
+
+      refreshIcon.classList.remove('animate-spin');
+      statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (liveSourceCount > 0) {
+        statusText.textContent = `Synced ${articles.length} stories across ${sources.length} sources at ${nowTime} (${liveSourceCount} live RSS feeds, 0 AI tokens).`;
+      } else {
+        statusText.textContent = `Loaded ${articles.length} curated stories across ${sources.length} sources at ${nowTime} (Offline/CORS sandbox fallback active, 0 AI tokens).`;
+      }
+
+      document.getElementById('active-source-count').textContent = sources.length;
+      document.getElementById('total-article-count').textContent = articles.length;
+
+      renderSourcePills();
+      renderArticles();
+
+      if (isManual) {
+        showToast(`Refreshed ${articles.length} headlines (0 AI tokens spent).`, 'success');
+      }
+
+      // Generate initial AI briefing if none exists yet, or if 6-hour window elapsed
+      const lastRun = parseInt(localStorage.getItem(STORAGE_KEYS.LAST_AI_RUN) || '0', 10);
+      const hoursSinceLastRun = (Date.now() - lastRun) / (1000 * 3600);
+      if (!currentBriefing.execSummary || (aiScheduleHours > 0 && hoursSinceLastRun >= aiScheduleHours)) {
+        generateCombinedBriefing(false);
+      }
+    }
+
+    async function fetchSingleRSS(source) {
+      // Proxy 1: rss2json
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5500);
+        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`, {
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+            return {
+              isLive: true,
+              items: data.items.slice(0, 6).map(item => ({
+                sourceId: source.id,
+                sourceName: source.name,
+                sourceColor: source.color,
+                title: stripHTML(item.title || 'Untitled Story'),
+                summary: truncateText(stripHTML(item.description || item.content || ''), 175),
+                link: item.link || source.url,
+                pubDate: item.pubDate || new Date().toISOString()
+              }))
+            };
+          }
+        }
+      } catch (e) { /* Fallback to Proxy 2 */ }
+
+      // Proxy 2: allorigins XML parser
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5500);
+        const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(source.url)}`, {
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.contents) {
+            const parser = new DOMParser();
+            const xml = parser.parseFromString(data.contents, 'text/xml');
+            const items = Array.from(xml.querySelectorAll('item, entry')).slice(0, 6);
+            if (items.length > 0) {
+              return {
+                isLive: true,
+                items: items.map(node => {
+                  const title = node.querySelector('title')?.textContent || 'Untitled Story';
+                  const desc = node.querySelector('description, summary, content')?.textContent || '';
+                  const linkNode = node.querySelector('link');
+                  const link = linkNode?.getAttribute('href') || linkNode?.textContent || source.url;
+                  const pubDate = node.querySelector('pubDate, published, updated')?.textContent || new Date().toISOString();
+                  return {
+                    sourceId: source.id,
+                    sourceName: source.name,
+                    sourceColor: source.color,
+                    title: stripHTML(title),
+                    summary: truncateText(stripHTML(desc), 175),
+                    link: link.trim(),
+                    pubDate
+                  };
+                })
+              };
+            }
+          }
+        }
+      } catch (e) { /* Fallback to built-in sample headlines */ }
+
+      // Fallback 3: Realistic built-in headlines so dashboard is always functional
+      const fallbackList = FALLBACK_ARTICLES_BY_SOURCE[source.name] || [
+        {
+          title: `${source.name} Latest International & Policy Headlines Digest`,
+          summary: `Live RSS feed endpoint (${source.url}) queued. Showing placeholder summary while network proxy is restricted.`,
+          link: source.url,
+          pubDate: new Date().toISOString()
+        }
+      ];
+
+      return {
+        isLive: false,
+        items: fallbackList.map(item => ({
+          sourceId: source.id,
+          sourceName: source.name,
+          sourceColor: source.color,
+          title: item.title,
+          summary: item.summary,
+          link: item.link,
+          pubDate: item.pubDate
+        }))
+      };
+    }
+
+    // --- UI Rendering: Pills & Cards ---
+    function renderSourcePills() {
+      const container = document.getElementById('source-pills');
+      const totalCount = articles.length;
+
+      let html = `
+        <button onclick="selectSourceFilter('ALL')" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+          selectedSourceId === 'ALL'
+            ? 'bg-sky-500 text-slate-950 shadow-md shadow-sky-500/20'
+            : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
+        }">
+          <span>All Sources</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[11px] ${selectedSourceId === 'ALL' ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'}">${totalCount}</span>
+        </button>
+      `;
+
+      sources.forEach(src => {
+        const count = articles.filter(a => a.sourceId === src.id).length;
+        const active = selectedSourceId === src.id;
+        html += `
+          <button onclick="selectSourceFilter('${src.id}')" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+            active
+              ? 'bg-slate-100 text-slate-950 shadow-md'
+              : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
+          }">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${src.color}"></span>
+            <span>${escapeHTML(src.name)}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[11px] ${active ? 'bg-slate-900/15 text-slate-900' : 'bg-slate-800 text-slate-400'}">${count}</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function selectSourceFilter(sourceId) {
+      selectedSourceId = sourceId;
+      renderSourcePills();
+      renderArticles();
+    }
+
+    function renderArticles() {
+      const grid = document.getElementById('news-grid');
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+
+      const filtered = articles.filter(art => {
+        const matchesSource = selectedSourceId === 'ALL' || art.sourceId === selectedSourceId;
+        const matchesSearch = !query ||
+          art.title.toLowerCase().includes(query) ||
+          art.summary.toLowerCase().includes(query) ||
+          art.sourceName.toLowerCase().includes(query);
+        return matchesSource && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-slate-900/60 border border-slate-800 p-10 text-center">
+            <p class="text-slate-300 font-semibold text-sm">No matching stories found.</p>
+            <p class="text-slate-500 text-xs mt-1">Try clearing your search filter or selecting "All Sources".</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.slice(0, 24).map(art => `
+        <article class="group flex flex-col justify-between rounded-2xl bg-[#111827] hover:bg-[#161f33] border border-slate-800/90 hover:border-slate-700 p-5 transition-all duration-200 shadow-lg shadow-black/20">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-white shadow-sm" style="background-color: ${art.sourceColor}22; border: 1px solid ${art.sourceColor}55; color: #f8fafc;">
+                <span class="w-2 h-2 rounded-full" style="background-color: ${art.sourceColor}"></span>
+                ${escapeHTML(art.sourceName)}
+              </span>
+              <time class="text-xs text-slate-400 font-medium">${timeAgo(art.pubDate)}</time>
+            </div>
+            <h3 class="text-base font-bold text-slate-100 group-hover:text-sky-300 transition leading-snug mb-2.5">
+              <a href="${escapeHTML(art.link)}" target="_blank" rel="noopener noreferrer">${escapeHTML(art.title)}</a>
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed line-clamp-3">
+              ${escapeHTML(art.summary || 'Click below to read the full coverage from this outlet.')}
+            </p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800/70 flex items-center justify-between">
+            <a href="${escapeHTML(art.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300 transition">
+              <span>Read Full Story</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <button onclick="readSingleHeadline('${escapeAttr(art.sourceName)}: ${escapeAttr(art.title)}')" title="Listen to this headline" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-800/80 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // --- Source Management Modal ---
+    function openSourceModal() {
+      renderPresetButtons();
+      renderConfiguredSourcesList();
+      const modal = document.getElementById('source-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSourceModal() {
+      const modal = document.getElementById('source-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderPresetButtons() {
+      const container = document.getElementById('preset-sources-list');
+      container.innerHTML = PRESET_SOURCES.map(preset => {
+        const alreadyAdded = sources.some(s => s.url === preset.url || s.name.toLowerCase() === preset.name.toLowerCase());
+        return `
+          <button type="button" onclick="addPresetSource('${preset.id}')" ${alreadyAdded ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+            alreadyAdded
+              ? 'bg-slate-900/50 border-slate-800 text-slate-500 cursor-not-allowed'
+              : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+          }">
+            <span class="w-2 h-2 rounded-full" style="background-color: ${preset.color}"></span>
+            <span>${alreadyAdded ? '✓ ' : '+ '}${escapeHTML(preset.name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function addPresetSource(presetId) {
+      const preset = PRESET_SOURCES.find(p => p.id === presetId);
+      if (!preset) return;
+      if (sources.some(s => s.url === preset.url)) return;
+
+      sources.push({ ...preset, isDefault: false });
+      saveSources();
+      renderPresetButtons();
+      renderConfiguredSourcesList();
+      fetchAllFeeds(true);
+      showToast(`Added ${preset.name} to your RSS feeds.`, 'success');
+    }
+
+    function handleAddCustomSource(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('custom-source-name');
+      const urlInput = document.getElementById('custom-source-url');
+      const colorInput = document.getElementById('custom-source-color');
+
+      const name = nameInput.value.trim();
+      const url = urlInput.value.trim();
+      const color = colorInput.value;
+
+      if (!name || !url) return;
+
+      const id = 'custom_' + Date.now();
+      sources.push({ id, name, url, color, isDefault: false });
+      saveSources();
+
+      nameInput.value = '';
+      urlInput.value = '';
+
+      renderPresetButtons();
+      renderConfiguredSourcesList();
+      fetchAllFeeds(true);
+      showToast(`Added custom RSS source "${name}".`, 'success');
+    }
+
+    function removeSource(sourceId) {
+      if (sources.length <= 1) {
+        showToast('Keep at least one news source active.', 'error');
+        return;
+      }
+      sources = sources.filter(s => s.id !== sourceId);
+      if (selectedSourceId === sourceId) selectedSourceId = 'ALL';
+      saveSources();
+      renderPresetButtons();
+      renderConfiguredSourcesList();
+      renderSourcePills();
+      renderArticles();
+      showToast('Source removed.', 'info');
+    }
+
+    function resetDefaultSources() {
+      sources = [...DEFAULT_SOURCES];
+      selectedSourceId = 'ALL';
+      saveSources();
+      renderPresetButtons();
+      renderConfiguredSourcesList();
+      fetchAllFeeds(true);
+      showToast('Restored default 7 major news sources.', 'success');
+    }
+
+    function saveSources() {
+      localStorage.setItem(STORAGE_KEYS.SOURCES, JSON.stringify(sources));
+    }
+
+    function renderConfiguredSourcesList() {
+      const container = document.getElementById('configured-sources-list');
+      container.innerHTML = sources.map(src => `
+        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${src.color}"></span>
+              <span class="text-xs font-bold text-slate-200 truncate">${escapeHTML(src.name)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHTML(src.url)}</p>
+          </div>
+          <button type="button" onclick="removeSource('${src.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold transition shrink-0 cursor-pointer">
+            Remove
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // --- BYOK Gemini Key Management ---
+    function toggleApiKeyDrawer() {
+      const drawer = document.getElementById('api-key-drawer');
+      drawer.classList.toggle('hidden');
+    }
+
+    function saveGeminiApiKey() {
+      const val = document.getElementById('gemini-api-key-input').value.trim();
+      localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, val);
+      document.getElementById('api-key-btn-label').textContent = val ? 'Gemini Key Saved ✓' : 'Gemini API Key';
+      document.getElementById('api-key-drawer').classList.add('hidden');
+      showToast(val ? 'Gemini API key saved to browser storage.' : 'API key cleared.', 'success');
+    }
+
+    function clearGeminiApiKey() {
+      document.getElementById('gemini-api-key-input').value = '';
+      localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
+      document.getElementById('api-key-btn-label').textContent = 'Gemini API Key';
+      showToast('Gemini API key removed.', 'info');
+    }
+
+    // --- Combined Cross-Source AI Analysis (6-Hour Token-Saving Cycle or Manual) ---
+    async function generateCombinedBriefing(isManual = false) {
+      const btn = document.getElementById('generate-ai-btn');
+      const engineBadge = document.getElementById('ai-engine-used');
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+      engineBadge.textContent = 'Synthesizing cross-source briefing...';
+
+      if (isManual && aiScheduleHours > 0) {
+        aiSecondsRemaining = aiScheduleHours * 3600;
+      }
+
+      // Build compact headline digest per source to minimize token footprint
+      const digestLines = sources.map(src => {
+        const topStories = articles
+          .filter(a => a.sourceId === src.id)
+          .slice(0, 3)
+          .map(a => `"${a.title}"`)
+          .join('; ');
+        return topStories ? `- ${src.name}: ${topStories}` : null;
+      }).filter(Boolean).join('\n');
+
+      const userApiKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
+      const runtimeApiKey = ""; // Canvas environment injects key automatically when empty string
+      const effectiveKey = userApiKey || runtimeApiKey;
+
+      let briefingResult = null;
+      let engineLabel = 'Built-in Local Synthesis (0 Tokens)';
+
+      // Attempt Gemini API generation
+      try {
+        const prompt = `You are a senior non-partisan news editor. Analyze these current headlines across multiple news outlets and return a JSON object with exactly three keys:
+1. "execSummary": A crisp 3-4 sentence executive summary of the top global and national stories right now.
+2. "framingComparison": A 3-4 sentence comparison of how different outlets (e.g., US cable networks like CNN/MSNBC/Fox News vs international/public broadcasters like BBC, Al Jazeera, CBC, NPR) differ in emphasis, framing, or regional focus.
+3. "keyTakeaways": An array of 4 concise bullet strings summarizing the most actionable developments.
+
+Headlines by outlet:
+${digestLines}`;
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                execSummary: { type: "STRING" },
+                framingComparison: { type: "STRING" },
+                keyTakeaways: {
+                  type: "ARRAY",
+                  items: { type: "STRING" }
+                }
+              },
+              required: ["execSummary", "framingComparison", "keyTakeaways"]
+            }
+          }
+        };
+
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${effectiveKey}`;
+        const response = await fetchWithRetry(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }, 2);
+
+        if (response && response.ok) {
+          const data = await response.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (rawText) {
+            briefingResult = JSON.parse(rawText);
+            engineLabel = userApiKey ? 'Gemini 3 Flash (BYOK)' : 'Gemini 3 Flash AI';
+          }
+        }
+      } catch (err) {
+        // Gracefully fall back to local synthesis if offline or no API key in standalone HTML
+      }
+
+      // Smart Local Synthesis Fallback (when standalone offline or no key provided)
+      if (!briefingResult) {
+        briefingResult = buildLocalSmartSynthesis();
+        engineLabel = 'Smart Local Synthesis (0 Tokens)';
+      }
+
+      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const fullSpeechText = [
+        'PulseCompare Cross-Source News Briefing.',
+        'Executive Summary.',
+        briefingResult.execSummary,
+        'Coverage and Framing Comparison.',
+        briefingResult.framingComparison,
+        'Key Takeaways.',
+        ...(briefingResult.keyTakeaways || []).map((t, i) => `Point ${i + 1}: ${t}`)
+      ].join(' ');
+
+      currentBriefing = {
+        ...briefingResult,
+        fullSpeechText,
+        timestamp,
+        engine: engineLabel
+      };
+
+      localStorage.setItem(STORAGE_KEYS.LAST_AI_RUN, String(Date.now()));
+      localStorage.setItem(STORAGE_KEYS.CACHED_AI_BRIEFING, JSON.stringify(currentBriefing));
+
+      renderBriefingUI(currentBriefing, timestamp, engineLabel);
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-70');
+
+      if (isManual) {
+        showToast('Combined AI Briefing updated & ready for speaker playback.', 'success');
+      }
+    }
+
+    function buildLocalSmartSynthesis() {
+      const activeNames = sources.map(s => s.name);
+      const sampleHeadlines = articles.slice(0, 6);
+      const leadStory = sampleHeadlines[0]?.title || 'major global economic and policy developments';
+      const secondStory = sampleHeadlines[1]?.title || 'international infrastructure and technology updates';
+
+      const execSummary = `Across ${activeNames.length} monitored outlets (${activeNames.slice(0, 5).join(', ')}${activeNames.length > 5 ? ', and more' : ''}), coverage today centers on ${leadStory.toLowerCase()}, alongside ongoing developments around ${secondStory.toLowerCase()}. Both domestic policy debates and international economic resilience remain top editorial priorities across the news cycle.`;
+
+      const framingComparison = `US broadcasters (CNN, MSNBC, Fox News) place heavier emphasis on domestic legislative debates, regulatory impacts, and economic indicators, while international and public outlets (BBC News, Al Jazeera, CBC News, NPR) dedicate broader front-page space to cross-border diplomacy, climate telemetry, and global trade corridors.`;
+
+      const keyTakeaways = sampleHeadlines.slice(0, 4).map(item => `${item.sourceName}: ${item.title}.`);
+      if (keyTakeaways.length === 0) {
+        keyTakeaways.push('Add or refresh RSS feeds above to populate live cross-source takeaways.');
+      }
+
+      return { execSummary, framingComparison, keyTakeaways };
+    }
+
+    function renderBriefingUI(data, timestamp, engineLabel) {
+      document.getElementById('ai-last-updated').textContent = `Last synthesized: Today at ${timestamp}`;
+      document.getElementById('ai-engine-used').textContent = `Engine: ${engineLabel}`;
+      document.getElementById('ai-exec-summary').textContent = data.execSummary;
+      document.getElementById('ai-framing-comparison').textContent = data.framingComparison;
+
+      const listEl = document.getElementById('ai-key-takeaways');
+      listEl.innerHTML = (data.keyTakeaways || []).map(point => `
+        <li class="flex items-start gap-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
+          <span class="leading-relaxed">${escapeHTML(point)}</span>
+        </li>
+      `).join('');
+    }
+
+    // --- Text-to-Speech (TTS) Speaker Engine ---
+    function initSpeechSynthesis() {
+      if (!('speechSynthesis' in window)) {
+        document.getElementById('tts-btn-label').textContent = 'TTS Unsupported in Browser';
+        document.getElementById('tts-play-btn').disabled = true;
+        return;
+      }
+
+      const populateVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || voices.length === 0) return;
+
+        // Prioritize natural English voices
+        availableVoices = voices.sort((a, b) => {
+          const aEn = a.lang.startsWith('en') ? 0 : 1;
+          const bEn = b.lang.startsWith('en') ? 0 : 1;
+          return aEn - bEn;
+        });
+
+        const select = document.getElementById('tts-voice-select');
+        const currentVal = select.value;
+        select.innerHTML = `<option value="" class="bg-slate-900">System Default Voice</option>` +
+          availableVoices.map((v, idx) =>
+            `<option value="${idx}" class="bg-slate-900">${escapeHTML(v.name)} (${v.lang})</option>`
+          ).join('');
+
+        // Auto-select a high-quality English voice if none chosen yet
+        if (!currentVal) {
+          const preferredIdx = availableVoices.findIndex(v =>
+            v.lang.startsWith('en') && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Daniel') || v.name.includes('Natural'))
+          );
+          if (preferredIdx >= 0) select.value = String(preferredIdx);
+        } else {
+          select.value = currentVal;
+        }
+      };
+
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function toggleSpeech() {
+      if (!('speechSynthesis' in window)) return;
+
+      if (isSpeaking && !isPaused) {
+        window.speechSynthesis.pause();
+        isPaused = true;
+        updateTTSControlsUI('paused');
+        return;
+      }
+
+      if (isSpeaking && isPaused) {
+        window.speechSynthesis.resume();
+        isPaused = false;
+        updateTTSControlsUI('speaking');
+        return;
+      }
+
+      const textToRead = currentBriefing.fullSpeechText || document.getElementById('ai-exec-summary').textContent;
+      speakText(textToRead);
+    }
+
+    function readSingleHeadline(text) {
+      speakText(text);
+    }
+
+    function testSpeakerAudio() {
+      speakText('PulseCompare News speaker test successful. Your AI briefing audio is ready.');
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis is not supported in this browser.', 'error');
+        return;
+      }
+
+      // Cancel any ongoing speech cleanly before starting
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      const rate = parseFloat(document.getElementById('tts-rate-select').value || '1.0');
+      const voiceIdx = document.getElementById('tts-voice-select').value;
+
+      utterance.rate = rate;
+      utterance.pitch = 1.0;
+
+      if (voiceIdx !== '' && availableVoices[parseInt(voiceIdx, 10)]) {
+        utterance.voice = availableVoices[parseInt(voiceIdx, 10)];
+      }
+
+      utterance.onstart = () => {
+        isSpeaking = true;
+        isPaused = false;
+        updateTTSControlsUI('speaking');
+      };
+
+      utterance.onend = () => {
+        isSpeaking = false;
+        isPaused = false;
+        updateTTSControlsUI('idle');
+      };
+
+      utterance.onerror = () => {
+        isSpeaking = false;
+        isPaused = false;
+        updateTTSControlsUI('idle');
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeech() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      isSpeaking = false;
+      isPaused = false;
+      updateTTSControlsUI('idle');
+    }
+
+    function onVoiceSettingChange() {
+      if (isSpeaking) {
+        // Restart current briefing with new speed/voice
+        const textToRead = currentBriefing.fullSpeechText || document.getElementById('ai-exec-summary').textContent;
+        speakText(textToRead);
+      }
+    }
+
+    function updateTTSControlsUI(state) {
+      const btnLabel = document.getElementById('tts-btn-label');
+      const stopBtn = document.getElementById('tts-stop-btn');
+      const equalizer = document.getElementById('tts-equalizer');
+      const statusText = document.getElementById('tts-status-text');
+
+      if (state === 'speaking') {
+        btnLabel.textContent = 'Pause Briefing';
+        stopBtn.disabled = false;
+        equalizer.classList.remove('hidden');
+        equalizer.classList.add('inline-flex');
+        statusText.textContent = 'Speaking briefing...';
+      } else if (state === 'paused') {
+        btnLabel.textContent = 'Resume Briefing';
+        stopBtn.disabled = false;
+        equalizer.classList.remove('hidden');
+        equalizer.classList.add('inline-flex');
+        statusText.textContent = 'Paused';
+      } else {
+        btnLabel.textContent = 'Listen to AI Briefing';
+        stopBtn.disabled = true;
+        equalizer.classList.add('hidden');
+        equalizer.classList.remove('inline-flex');
+      }
+    }
+
+    // --- Export Standalone HTML ---
+    function downloadStandaloneHTML() {
+      const docHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([docHTML], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pulsecompare-news.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded standalone pulsecompare-news.html!', 'success');
+    }
+
+    // --- Utility Helpers ---
+    async function fetchWithRetry(url, options, maxRetries = 2) {
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(url, options);
+          if (res.ok) return res;
+        } catch (e) { /* retry */ }
+        if (attempt < maxRetries) {
+          await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
+        }
+      }
+      return null;
+    }
+
+    function stripHTML(html) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function truncateText(text, maxLen) {
+      if (text.length <= maxLen) return text;
+      return text.slice(0, maxLen).trim() + '...';
+    }
+
+    function timeAgo(dateInput) {
+      const date = new Date(dateInput);
+      if (isNaN(date.getTime())) return 'Recent';
+      const diffMins = Math.max(1, Math.floor((Date.now() - date.getTime()) / 60000));
+      if (diffMins < 60) return `${diffMins}m ago`;
+      const diffHours = Math.floor(diffMins / 60);
+      if (diffHours < 24) return `${diffHours}h ago`;
+      return `${Math.floor(diffHours / 24)}d ago`;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        info: 'bg-slate-900/95 border-sky-500/50 text-slate-200'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+  </script>
+</body>
+</html>
