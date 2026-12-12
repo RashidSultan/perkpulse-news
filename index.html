@@ -1889,4 +1889,110 @@ ${digestLines}`;
     }
   </script>
 </body>
+<!-- === ONE-CLICK LANGUAGE SWITCHER (EN / FR / AR) === -->
+<style>
+  #pc-lang-bar {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(99, 102, 241, 0.45);
+    padding: 6px 10px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(8px);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #pc-lang-bar span {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-right: 2px;
+  }
+  .pc-lang-btn {
+    background: transparent;
+    color: #e2e8f0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pc-lang-btn:hover {
+    background: rgba(99, 102, 241, 0.2);
+  }
+  .pc-lang-btn.active {
+    background: #4f46e5;
+    color: #ffffff;
+    border-color: #818cf8;
+  }
+  /* Hide Google Translate top banner & floating tooltip */
+  .goog-te-banner-frame.skiptranslate,
+  #goog-gt-tt,
+  .goog-te-balloon-frame {
+    display: none !important;
+  }
+  body {
+    top: 0px !important;
+  }
+</style>
+
+<div id="pc-lang-bar" class="notranslate" aria-label="Language Switcher">
+  <span>🌐</span>
+  <button type="button" class="pc-lang-btn active" data-lang="en" onclick="setPageLanguage('en')">EN</button>
+  <button type="button" class="pc-lang-btn" data-lang="fr" onclick="setPageLanguage('fr')">Français</button>
+  <button type="button" class="pc-lang-btn" data-lang="ar" onclick="setPageLanguage('ar')">العربية</button>
+</div>
+<div id="google_translate_element" style="display:none;"></div>
+
+<script>
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'en',
+      includedLanguages: 'en,fr,ar',
+      autoDisplay: false
+    }, 'google_translate_element');
+  }
+
+  function setPageLanguage(lang) {
+    // 1. Update active pill styling & RTL/LTR direction
+    document.querySelectorAll('.pc-lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+    document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+    document.documentElement.lang = lang;
+    localStorage.setItem('pc_preferred_lang', lang);
+
+    // 2. Trigger Google Translate combo box for headlines & AI briefing
+    const applyCombo = () => {
+      const select = document.querySelector('.goog-te-combo');
+      if (!select) return false;
+      select.value = lang;
+      select.dispatchEvent(new Event('change'));
+      return true;
+    };
+
+    if (!applyCombo()) {
+      // Fallback cookie method if widget script is still initializing
+      document.cookie = `googtrans=/en/${lang}; path=/`;
+      setTimeout(applyCombo, 600);
+    }
+  }
+
+  // Restore saved language choice on reload
+  window.addEventListener('load', () => {
+    const saved = localStorage.getItem('pc_preferred_lang');
+    if (saved && saved !== 'en') {
+      setTimeout(() => setPageLanguage(saved), 700);
+    }
+  });
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+<!-- === END LANGUAGE SWITCHER === -->
+
 </html>
