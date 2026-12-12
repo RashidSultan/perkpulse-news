@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PulseCompare News — Zero-Token RSS Aggregator & AI Briefing</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://font	s.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
@@ -26,12 +26,14 @@
     };
   </script>
   <style>
+    html {
+      scroll-behavior: smooth;
+    }
     body {
       background-color: #090d16;
       color: #f1f5f9;
       font-family: 'Inter', system-ui, sans-serif;
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -46,7 +48,6 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #475569;
     }
-    /* Equalizer bars animation for TTS active playback */
     @keyframes eqBounce {
       0%, 100% { height: 4px; }
       50% { height: 16px; }
@@ -60,10 +61,6 @@
     .eq-bar:nth-child(2) { animation-delay: 0.15s; }
     .eq-bar:nth-child(3) { animation-delay: 0.3s; }
     .eq-bar:nth-child(4) { animation-delay: 0.45s; }
-    /* Smooth scrolling & target highlight */
-    html {
-      scroll-behavior: smooth;
-    }
     @keyframes panelHighlight {
       0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.75); border-color: #38bdf8; }
       70% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); border-color: #38bdf8; }
@@ -105,9 +102,9 @@
           </div>
 
           <!-- Mobile Download Button -->
-          <button onclick="downloadStandaloneHTML()" title="Save standalone HTML file for offline or GitHub Pages" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
+          <button onclick="downloadStandaloneHTML()" title="Save standalone HTML file for offline or GitHub Pages" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition cursor-pointer">
             <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            Export HTML
+            Export
           </button>
         </div>
 
@@ -119,7 +116,7 @@
           </span>
         </div>
 
-        <!-- Right Controls: RSS Timer, Refresh, Add Source, Export -->
+        <!-- Right Controls: Jump to AI, Listen Now, RSS Timer, Refresh, Add Source -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <!-- Top Quick-Jump to AI Analysis -->
           <button onclick="jumpToAIAnalysis()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-bold border border-indigo-400/40 shadow-md shadow-indigo-600/20 transition cursor-pointer">
@@ -169,7 +166,7 @@
           <!-- Populated dynamically -->
         </div>
 
-        <!-- Search & Status Info -->
+        <!-- Search Input -->
         <div class="flex items-center gap-2.5 shrink-0">
           <div class="relative w-full md:w-64">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -182,10 +179,10 @@
       <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80 text-xs text-slate-400">
         <div class="flex items-center gap-2">
           <span id="feed-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="feed-status-text">Initializing RSS feeds...</span>
+          <span id="feed-status-text">Loading headlines from configured outlets...</span>
         </div>
         <div class="flex items-center gap-4">
-          <span>Active Outlets: <strong id="active-source-count" class="text-slate-200">0</strong></span>
+          <span>Active Outlets: <strong id="active-source-count" class="text-slate-200">7</strong></span>
           <span>Loaded Stories: <strong id="total-article-count" class="text-slate-200">0</strong></span>
         </div>
       </div>
@@ -251,9 +248,9 @@
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-slate-950/90 p-3.5 rounded-xl border border-slate-800">
             <div class="flex-1">
               <label for="gemini-api-key-input" class="block text-xs font-semibold text-slate-300 mb-1">
-                Optional Gemini API Key (Stored locally in your browser's localStorage)
+                Optional Gemini API Key (Stored locally in your browser's localStorage — enables Gemini AI & Studio Neural Voice)
               </label>
-              <input id="gemini-api-key-input" type="password" placeholder="AIzaSy... (Leave blank to use Canvas runtime key or built-in Smart Synthesis)" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+              <input id="gemini-api-key-input" type="password" placeholder="AIzaSy... (Leave blank to use built-in Smart Synthesis & Device Enhanced Voice)" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
             </div>
             <div class="flex items-center gap-2 sm:self-end">
               <button onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer">Save Key</button>
@@ -301,7 +298,6 @@
 
           <!-- Dual-Mode Engine, Voice & Speed Selectors -->
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <!-- Audio Mode Selector -->
             <div class="flex items-center gap-1.5 bg-slate-900 border border-indigo-500/40 rounded-xl px-2.5 py-1.5">
               <label for="tts-engine-select" class="text-indigo-300 font-semibold">Engine:</label>
               <select id="tts-engine-select" onchange="onAudioEngineChange()" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer">
@@ -311,7 +307,6 @@
               </select>
             </div>
 
-            <!-- Gemini Studio Voice Preset Selector -->
             <div id="gemini-voice-wrapper" class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
               <label for="gemini-voice-select" class="text-slate-400">Gemini Voice:</label>
               <select id="gemini-voice-select" onchange="onVoiceSettingChange()" class="bg-transparent text-sky-300 font-semibold focus:outline-none cursor-pointer">
@@ -323,7 +318,6 @@
               </select>
             </div>
 
-            <!-- Device Voice Fallback Selector -->
             <div id="device-voice-wrapper" class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 max-w-[210px]">
               <label for="tts-voice-select" class="text-slate-400 shrink-0">Device:</label>
               <select id="tts-voice-select" onchange="onVoiceSettingChange()" class="bg-transparent text-slate-200 font-medium truncate focus:outline-none cursor-pointer w-full">
@@ -331,7 +325,6 @@
               </select>
             </div>
 
-            <!-- Playback Speed -->
             <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
               <label for="tts-rate-select" class="text-slate-400">Speed:</label>
               <select id="tts-rate-select" onchange="onVoiceSettingChange()" class="bg-transparent text-slate-200 font-semibold focus:outline-none cursor-pointer">
@@ -357,6 +350,45 @@
 
       <!-- Hidden HTML5 Audio Element for Gemini Neural Studio Voice Playback -->
       <audio id="gemini-tts-audio" playsinline preload="none" class="hidden"></audio>
+
+      <!-- AI Synthesis Output Body -->
+      <div id="ai-briefing-body" class="p-5 sm:p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span id="ai-last-updated">Last synthesized: Just now</span>
+          <span id="ai-engine-used" class="text-indigo-300 font-medium">Engine: Initializing...</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Column 1: Executive Summary -->
+          <div class="lg:col-span-1 rounded-xl bg-slate-950/70 border border-slate-800/90 p-5 space-y-2.5">
+            <div class="flex items-center gap-2 text-sky-400 text-xs font-bold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              Executive Summary
+            </div>
+            <p id="ai-exec-summary" class="text-sm text-slate-200 leading-relaxed">
+              Synthesizing cross-source executive briefing across your active news outlets...
+            </p>
+          </div>
+
+          <!-- Column 2: Coverage & Framing Divergence -->
+          <div class="lg:col-span-1 rounded-xl bg-slate-950/70 border border-slate-800/90 p-5 space-y-2.5">
+            <div class="flex items-center gap-2 text-indigo-400 text-xs font-bold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+              Coverage & Framing Comparison
+            </div>
+            <p id="ai-framing-comparison" class="text-sm text-slate-200 leading-relaxed">
+              Comparing editorial emphasis across US cable networks and international broadcasters...
+            </p>
+          </div>
+
+          <!-- Column 3: Key Takeaways -->
+          <div class="lg:col-span-1 rounded-xl bg-slate-950/70 border border-slate-800/90 p-5 space-y-2.5">
+            <div class="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Key Takeaways
+            </div>
+            <ul id="ai-key-takeaways" class="space-y-2 text-sm text-slate-200">
+              <li class="flex items-start gap-2">
                 <span class="text-emerald-400 mt-1">•</span>
                 <span>Aggregating top headlines from all active sources...</span>
               </li>
@@ -371,7 +403,7 @@
 
   <!-- Add / Manage Sources Modal -->
   <div id="source-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="bg-[#0f172a] border border-slate-700/90 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden animate-fadeIn">
+    <div class="bg-[#0f172a] border border-slate-700/90 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
         <div>
           <h3 class="text-lg font-bold text-white">Add or Manage News Sources</h3>
@@ -439,28 +471,22 @@
 
   <!-- Application Logic -->
   <script>
-    /**
-     * PulseCompare News — Core Architecture
-     * 1. Zero-token hourly RSS fetching via CORS proxy fallback chain + local resilient fallback
-     * 2. Persistent sources & BYOK Gemini API key in localStorage
-     * 3. 6-Hour scheduled (or manual) combined cross-source AI briefing
-     * 4. Web Speech API TTS briefing speaker with Safari/macOS voice initialization
-     */
-
     const STORAGE_KEYS = {
       SOURCES: 'pulsecompare_sources_v1',
       GEMINI_KEY: 'pulsecompare_gemini_key_v1',
       AI_SCHEDULE: 'pulsecompare_ai_schedule_v1',
       LAST_AI_RUN: 'pulsecompare_last_ai_run_v1',
-      CACHED_AI_BRIEFING: 'pulsecompare_cached_briefing_v1'
+      CACHED_AI_BRIEFING: 'pulsecompare_cached_briefing_v1',
+      TTS_ENGINE: 'pulsecompare_tts_engine_v1',
+      GEMINI_VOICE: 'pulsecompare_gemini_voice_v1'
     };
 
     const DEFAULT_SOURCES = [
-      { id: 'cnn', name: 'CNN', url: 'http://rss.cnn.com/rss/cnn_topstories.rss', color: '#dc2626', isDefault: true },
+      { id: 'cnn', name: 'CNN', url: 'https://rss.cnn.com/rss/cnn_topstories.rss', color: '#dc2626', isDefault: true },
       { id: 'msnbc', name: 'MSNBC', url: 'https://feeds.nbcnews.com/msnbc/public/news', color: '#0284c7', isDefault: true },
       { id: 'aljazeera', name: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml', color: '#d97706', isDefault: true },
       { id: 'foxnews', name: 'Fox News', url: 'https://moxie.foxnews.com/google-publisher/latest.xml', color: '#1d4ed8', isDefault: true },
-      { id: 'bbc', name: 'BBC News', url: 'http://feeds.bbci.co.uk/news/world/rss.xml', color: '#b91c1c', isDefault: true },
+      { id: 'bbc', name: 'BBC News', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', color: '#b91c1c', isDefault: true },
       { id: 'cbc', name: 'CBC News', url: 'https://www.cbc.ca/webfeed/rss/rss-topstories', color: '#e11d48', isDefault: true },
       { id: 'npr', name: 'NPR', url: 'https://feeds.npr.org/1001/rss.xml', color: '#4f46e5', isDefault: true }
     ];
@@ -473,7 +499,6 @@
       { id: 'dwnews', name: 'DW News', url: 'https://rss.dw.com/rdf/rss-en-all', color: '#0d9488' }
     ];
 
-    // Built-in resilient fallback headlines if sandboxed iframe/browser blocks external CORS requests
     const FALLBACK_ARTICLES_BY_SOURCE = {
       'CNN': [
         { title: 'Global Central Banks Signal Cautious Rate Path Amid Shifting Inflation Data', summary: 'Policymakers across North America and Europe weighed resilient labor markets against cooling manufacturing indices ahead of next quarter’s rate decisions.', link: 'https://www.cnn.com', pubDate: new Date(Date.now() - 25 * 60000).toISOString() },
@@ -509,8 +534,8 @@
     let sources = [];
     let articles = [];
     let selectedSourceId = 'ALL';
-    let rssSecondsRemaining = 3600; // 1 hour = 3600s
-    let aiScheduleHours = 6; // Default 6 hours (Token Saver)
+    let rssSecondsRemaining = 3600;
+    let aiScheduleHours = 6;
     let aiSecondsRemaining = 6 * 3600;
     let currentBriefing = {
       execSummary: '',
@@ -519,24 +544,91 @@
       fullSpeechText: ''
     };
 
-    // Speech Synthesis State
+    // Speech & Neural Audio State
     let availableVoices = [];
     let isSpeaking = false;
     let isPaused = false;
+    let activeAudioMode = 'device';
+    let unlockedAudioCtx = null;
+    let speechChunks = [];
+    let currentChunkIndex = 0;
+    let speechSessionId = 0;
+    let cachedGeminiAudioUrl = null;
+    let cachedGeminiAudioSignature = '';
 
     // --- Initialization ---
     window.addEventListener('DOMContentLoaded', () => {
-      loadPersistedSettings();
-      initSpeechSynthesis();
-      renderSourcePills();
-      startTimers();
-      fetchAllFeeds(false);
+      try {
+        loadPersistedSettings();
+        // Immediately populate fallback articles so UI renders instantaneously without waiting on network
+        articles = buildImmediateInitialArticles();
+        document.getElementById('active-source-count').textContent = sources.length;
+        document.getElementById('total-article-count').textContent = articles.length;
+        renderSourcePills();
+        renderArticles();
+
+        if (!currentBriefing.execSummary) {
+          const initialSynthesis = buildLocalSmartSynthesis();
+          renderBriefingUI(
+            initialSynthesis,
+            new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            'Smart Local Synthesis (0 Tokens)'
+          );
+          currentBriefing = {
+            ...initialSynthesis,
+            fullSpeechText: buildSpeechScript(initialSynthesis)
+          };
+        }
+
+        initSpeechSynthesis();
+        setupGeminiAudioListeners();
+        startTimers();
+        fetchAllFeeds(false);
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
     });
+
+    function buildImmediateInitialArticles() {
+      const list = [];
+      sources.forEach(src => {
+        const fallbackList = FALLBACK_ARTICLES_BY_SOURCE[src.name] || [
+          {
+            title: `${src.name} Latest Headlines & Developing Coverage`,
+            summary: `Connecting to ${src.name} live RSS feed...`,
+            link: src.url,
+            pubDate: new Date().toISOString()
+          }
+        ];
+        fallbackList.forEach(item => {
+          list.push({
+            sourceId: src.id,
+            sourceName: src.name,
+            sourceColor: src.color,
+            title: item.title,
+            summary: item.summary,
+            link: item.link,
+            pubDate: item.pubDate
+          });
+        });
+      });
+      return list.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+    }
+
+    function jumpToAIAnalysis() {
+      const section = document.getElementById('ai-analysis-section');
+      if (!section) return;
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      section.classList.remove('highlight-pulse');
+      void section.offsetWidth;
+      section.classList.add('highlight-pulse');
+    }
 
     function loadPersistedSettings() {
       try {
         const savedSources = localStorage.getItem(STORAGE_KEYS.SOURCES);
-        sources = savedSources ? JSON.parse(savedSources) : [...DEFAULT_SOURCES];
+        const parsed = savedSources ? JSON.parse(savedSources) : null;
+        sources = (Array.isArray(parsed) && parsed.length > 0) ? parsed : [...DEFAULT_SOURCES];
       } catch (e) {
         sources = [...DEFAULT_SOURCES];
       }
@@ -548,14 +640,23 @@
         document.getElementById('api-key-btn-label').textContent = 'Gemini Key Saved ✓';
       }
 
+      const savedEngine = localStorage.getItem(STORAGE_KEYS.TTS_ENGINE) || 'auto';
+      const engineSelect = document.getElementById('tts-engine-select');
+      if (engineSelect) engineSelect.value = savedEngine;
+
+      const savedGeminiVoice = localStorage.getItem(STORAGE_KEYS.GEMINI_VOICE) || 'Aoede';
+      const gVoiceSelect = document.getElementById('gemini-voice-select');
+      if (gVoiceSelect) gVoiceSelect.value = savedGeminiVoice;
+
+      updateAudioEngineUI();
+
       const savedSchedule = localStorage.getItem(STORAGE_KEYS.AI_SCHEDULE);
-      if (savedSchedule !== null) {
+      if (savedSchedule !== null && !isNaN(parseInt(savedSchedule, 10))) {
         aiScheduleHours = parseInt(savedSchedule, 10);
         document.getElementById('ai-schedule-select').value = String(aiScheduleHours);
       }
       updateAIScheduleUI();
 
-      // Load cached briefing if available and recent
       try {
         const cached = localStorage.getItem(STORAGE_KEYS.CACHED_AI_BRIEFING);
         if (cached) {
@@ -571,22 +672,22 @@
     // --- Timers (1-Hour RSS & 6-Hour AI) ---
     function startTimers() {
       setInterval(() => {
-        // 1-Hour RSS Countdown (0 AI Tokens)
         rssSecondsRemaining--;
         if (rssSecondsRemaining <= 0) {
           rssSecondsRemaining = 3600;
           fetchAllFeeds(false);
         }
-        document.getElementById('rss-countdown').textContent = formatMMSS(rssSecondsRemaining);
+        const rssEl = document.getElementById('rss-countdown');
+        if (rssEl) rssEl.textContent = formatMMSS(rssSecondsRemaining);
 
-        // AI Auto-Schedule Countdown
         if (aiScheduleHours > 0) {
           aiSecondsRemaining--;
           if (aiSecondsRemaining <= 0) {
             aiSecondsRemaining = aiScheduleHours * 3600;
             generateCombinedBriefing(false);
           }
-          document.getElementById('ai-countdown').textContent = formatHHMMSS(aiSecondsRemaining);
+          const aiEl = document.getElementById('ai-countdown');
+          if (aiEl) aiEl.textContent = formatHHMMSS(aiSecondsRemaining);
         }
       }, 1000);
     }
@@ -633,7 +734,7 @@
       }
     }
 
-    // --- RSS Fetching (Zero AI Tokens) ---
+    // --- RSS Fetching (Zero AI Tokens, 3-Tier CORS Proxy Chain + Fallback) ---
     async function fetchAllFeeds(isManual = false) {
       const refreshIcon = document.getElementById('refresh-icon');
       const statusText = document.getElementById('feed-status-text');
@@ -641,7 +742,7 @@
 
       refreshIcon.classList.add('animate-spin');
       statusDot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
-      statusText.textContent = `Fetching live RSS feeds from ${sources.length} sources (0 AI tokens used)...`;
+      statusText.textContent = `Syncing live RSS feeds from ${sources.length} sources (0 AI tokens used)...`;
 
       if (isManual) {
         rssSecondsRemaining = 3600;
@@ -653,17 +754,17 @@
       let combined = [];
       let liveSourceCount = 0;
 
-      results.forEach((res, idx) => {
-        const src = sources[idx];
-        if (res.items && res.items.length > 0) {
+      results.forEach(res => {
+        if (res && Array.isArray(res.items) && res.items.length > 0) {
           if (res.isLive) liveSourceCount++;
           combined.push(...res.items);
         }
       });
 
-      // Sort chronologically newest first
       combined.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
-      articles = combined;
+      if (combined.length > 0) {
+        articles = combined;
+      }
 
       refreshIcon.classList.remove('animate-spin');
       statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
@@ -672,7 +773,7 @@
       if (liveSourceCount > 0) {
         statusText.textContent = `Synced ${articles.length} stories across ${sources.length} sources at ${nowTime} (${liveSourceCount} live RSS feeds, 0 AI tokens).`;
       } else {
-        statusText.textContent = `Loaded ${articles.length} curated stories across ${sources.length} sources at ${nowTime} (Offline/CORS sandbox fallback active, 0 AI tokens).`;
+        statusText.textContent = `Loaded ${articles.length} stories across ${sources.length} sources at ${nowTime} (Resilient digest active, 0 AI tokens).`;
       }
 
       document.getElementById('active-source-count').textContent = sources.length;
@@ -685,19 +786,42 @@
         showToast(`Refreshed ${articles.length} headlines (0 AI tokens spent).`, 'success');
       }
 
-      // Generate initial AI briefing if none exists yet, or if 6-hour window elapsed
       const lastRun = parseInt(localStorage.getItem(STORAGE_KEYS.LAST_AI_RUN) || '0', 10);
       const hoursSinceLastRun = (Date.now() - lastRun) / (1000 * 3600);
-      if (!currentBriefing.execSummary || (aiScheduleHours > 0 && hoursSinceLastRun >= aiScheduleHours)) {
+      if (aiScheduleHours > 0 && hoursSinceLastRun >= aiScheduleHours) {
         generateCombinedBriefing(false);
       }
+    }
+
+    function parseXMLFeed(xmlString, source) {
+      const parser = new DOMParser();
+      const xml = parser.parseFromString(xmlString, 'text/xml');
+      const items = Array.from(xml.querySelectorAll('item, entry')).slice(0, 6);
+      if (items.length === 0) return null;
+
+      return items.map(node => {
+        const title = node.querySelector('title')?.textContent || 'Untitled Story';
+        const desc = node.querySelector('description, summary, content')?.textContent || '';
+        const linkNode = node.querySelector('link');
+        const link = linkNode?.getAttribute('href') || linkNode?.textContent || source.url;
+        const pubDate = node.querySelector('pubDate, published, updated')?.textContent || new Date().toISOString();
+        return {
+          sourceId: source.id,
+          sourceName: source.name,
+          sourceColor: source.color,
+          title: stripHTML(title),
+          summary: truncateText(stripHTML(desc), 175),
+          link: link.trim(),
+          pubDate
+        };
+      });
     }
 
     async function fetchSingleRSS(source) {
       // Proxy 1: rss2json
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 5500);
+        const timeout = setTimeout(() => controller.abort(), 4500);
         const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`, {
           signal: controller.signal
         });
@@ -721,10 +845,10 @@
         }
       } catch (e) { /* Fallback to Proxy 2 */ }
 
-      // Proxy 2: allorigins XML parser
+      // Proxy 2: allorigins XML
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 5500);
+        const timeout = setTimeout(() => controller.abort(), 4500);
         const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(source.url)}`, {
           signal: controller.signal
         });
@@ -732,39 +856,36 @@
         if (res.ok) {
           const data = await res.json();
           if (data.contents) {
-            const parser = new DOMParser();
-            const xml = parser.parseFromString(data.contents, 'text/xml');
-            const items = Array.from(xml.querySelectorAll('item, entry')).slice(0, 6);
-            if (items.length > 0) {
-              return {
-                isLive: true,
-                items: items.map(node => {
-                  const title = node.querySelector('title')?.textContent || 'Untitled Story';
-                  const desc = node.querySelector('description, summary, content')?.textContent || '';
-                  const linkNode = node.querySelector('link');
-                  const link = linkNode?.getAttribute('href') || linkNode?.textContent || source.url;
-                  const pubDate = node.querySelector('pubDate, published, updated')?.textContent || new Date().toISOString();
-                  return {
-                    sourceId: source.id,
-                    sourceName: source.name,
-                    sourceColor: source.color,
-                    title: stripHTML(title),
-                    summary: truncateText(stripHTML(desc), 175),
-                    link: link.trim(),
-                    pubDate
-                  };
-                })
-              };
+            const parsedItems = parseXMLFeed(data.contents, source);
+            if (parsedItems && parsedItems.length > 0) {
+              return { isLive: true, items: parsedItems };
             }
+          }
+        }
+      } catch (e) { /* Fallback to Proxy 3 */ }
+
+      // Proxy 3: corsproxy.io XML
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4500);
+        const res = await fetch(`https://corsproxy.io/?${encodeURIComponent(source.url)}`, {
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+        if (res.ok) {
+          const xmlText = await res.text();
+          const parsedItems = parseXMLFeed(xmlText, source);
+          if (parsedItems && parsedItems.length > 0) {
+            return { isLive: true, items: parsedItems };
           }
         }
       } catch (e) { /* Fallback to built-in sample headlines */ }
 
-      // Fallback 3: Realistic built-in headlines so dashboard is always functional
+      // Fallback 4: Built-in headlines
       const fallbackList = FALLBACK_ARTICLES_BY_SOURCE[source.name] || [
         {
           title: `${source.name} Latest International & Policy Headlines Digest`,
-          summary: `Live RSS feed endpoint (${source.url}) queued. Showing placeholder summary while network proxy is restricted.`,
+          summary: `RSS endpoint (${source.url}) queued. Showing resilient digest while external proxy is rate-limited.`,
           link: source.url,
           pubDate: new Date().toISOString()
         }
@@ -787,6 +908,7 @@
     // --- UI Rendering: Pills & Cards ---
     function renderSourcePills() {
       const container = document.getElementById('source-pills');
+      if (!container) return;
       const totalCount = articles.length;
 
       let html = `
@@ -827,6 +949,7 @@
 
     function renderArticles() {
       const grid = document.getElementById('news-grid');
+      if (!grid) return;
       const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
 
       const filtered = articles.filter(art => {
@@ -848,7 +971,7 @@
         return;
       }
 
-      grid.innerHTML = filtered.slice(0, 24).map(art => `
+      grid.innerHTML = filtered.slice(0, 28).map(art => `
         <article class="group flex flex-col justify-between rounded-2xl bg-[#111827] hover:bg-[#161f33] border border-slate-800/90 hover:border-slate-700 p-5 transition-all duration-200 shadow-lg shadow-black/20">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -913,8 +1036,7 @@
 
     function addPresetSource(presetId) {
       const preset = PRESET_SOURCES.find(p => p.id === presetId);
-      if (!preset) return;
-      if (sources.some(s => s.url === preset.url)) return;
+      if (!preset || sources.some(s => s.url === preset.url)) return;
 
       sources.push({ ...preset, isDefault: false });
       saveSources();
@@ -1007,154 +1129,6 @@
       localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, val);
       document.getElementById('api-key-btn-label').textContent = val ? 'Gemini Key Saved ✓' : 'Gemini API Key';
       document.getElementById('api-key-drawer').classList.add('hidden');
-      showToast(val ? 'Gemini API key saved to browser storage.' : 'API key cleared.', 'success');
-    }
-
-    function clearGeminiApiKey() {
-      document.getElementById('gemini-api-key-input').value = '';
-      localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
-      document.getElementById('api-key-btn-label').textContent = 'Gemini API Key';
-      showToast('Gemini API key removed.', 'info');
-    }
-
-    // --- Combined Cross-Source AI Analysis (6-Hour Token-Saving Cycle or Manual) ---
-    async function generateCombinedBriefing(isManual = false) {
-      const btn = document.getElementById('generate-ai-btn');
-      const engineBadge = document.getElementById('ai-engine-used');
-      btn.disabled = true;
-      btn.classList.add('opacity-70');
-      engineBadge.textContent = 'Synthesizing cross-source briefing...';
-
-      if (isManual && aiScheduleHours > 0) {
-        aiSecondsRemaining = aiScheduleHours * 3600;
-      }
-
-      // Build compact headline digest per source to minimize token footprint
-      const digestLines = sources.map(src => {
-        const topStories = articles
-          .filter(a => a.sourceId === src.id)
-          .slice(0, 3)
-          .map(a => `"${a.title}"`)
-          .join('; ');
-        return topStories ? `- ${src.name}: ${topStories}` : null;
-      }).filter(Boolean).join('\n');
-
-      const userApiKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
-      const runtimeApiKey = ""; // Canvas environment injects key automatically when empty string
-      const effectiveKey = userApiKey || runtimeApiKey;
-
-      let briefingResult = null;
-      let engineLabel = 'Built-in Local Synthesis (0 Tokens)';
-
-      // Attempt Gemini API generation
-      try {
-        const prompt = `You are a senior non-partisan news editor. Analyze these current headlines across multiple news outlets and return a JSON object with exactly three keys:
-1. "execSummary": A crisp 3-4 sentence executive summary of the top global and national stories right now.
-2. "framingComparison": A 3-4 sentence comparison of how different outlets (e.g., US cable networks like CNN/MSNBC/Fox News vs international/public broadcasters like BBC, Al Jazeera, CBC, NPR) differ in emphasis, framing, or regional focus.
-3. "keyTakeaways": An array of 4 concise bullet strings summarizing the most actionable developments.
-
-Headlines by outlet:
-${digestLines}`;
-
-        const payload = {
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: "OBJECT",
-              properties: {
-                execSummary: { type: "STRING" },
-                framingComparison: { type: "STRING" },
-                keyTakeaways: {
-    const STORAGE_KEYS = {
-      SOURCES: 'pulsecompare_sources_v1',
-      GEMINI_KEY: 'pulsecompare_gemini_key_v1',
-      AI_SCHEDULE: 'pulsecompare_ai_schedule_v1',
-      LAST_AI_RUN: 'pulsecompare_last_ai_run_v1',
-      CACHED_AI_BRIEFING: 'pulsecompare_cached_briefing_v1',
-      TTS_ENGINE: 'pulsecompare_tts_engine_v1',
-      GEMINI_VOICE: 'pulsecompare_gemini_voice_v1'
-    };
-    // Speech & Neural Audio State
-    let availableVoices = [];
-    let isSpeaking = false;
-    let isPaused = false;
-    let activeAudioMode = 'device'; // 'gemini' or 'device'
-    let unlockedAudioCtx = null;
-    let speechChunks = [];
-    let currentChunkIndex = 0;
-    let speechSessionId = 0;
-    let cachedGeminiAudioUrl = null;
-    let cachedGeminiAudioSignature = '';
-
-    // --- Initialization ---
-    window.addEventListener('DOMContentLoaded', () => {
-      loadPersistedSettings();
-      initSpeechSynthesis();
-      setupGeminiAudioListeners();
-      renderSourcePills();
-      startTimers();
-      fetchAllFeeds(false);
-    });
-
-    function jumpToAIAnalysis() {
-      const section = document.getElementById('ai-analysis-section');
-      if (!section) return;
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      section.classList.remove('highlight-pulse');
-      void section.offsetWidth; // trigger reflow to restart animation
-      section.classList.add('highlight-pulse');
-    }
-
-    function loadPersistedSettings() {
-      try {
-        const savedSources = localStorage.getItem(STORAGE_KEYS.SOURCES);
-        sources = savedSources ? JSON.parse(savedSources) : [...DEFAULT_SOURCES];
-      } catch (e) {
-        sources = [...DEFAULT_SOURCES];
-      }
-
-      const savedKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
-      const keyInput = document.getElementById('gemini-api-key-input');
-      if (keyInput && savedKey) {
-        keyInput.value = savedKey;
-        document.getElementById('api-key-btn-label').textContent = 'Gemini Key Saved ✓';
-      }
-
-      const savedEngine = localStorage.getItem(STORAGE_KEYS.TTS_ENGINE) || 'auto';
-      const engineSelect = document.getElementById('tts-engine-select');
-      if (engineSelect) engineSelect.value = savedEngine;
-
-      const savedGeminiVoice = localStorage.getItem(STORAGE_KEYS.GEMINI_VOICE) || 'Aoede';
-      const gVoiceSelect = document.getElementById('gemini-voice-select');
-      if (gVoiceSelect) gVoiceSelect.value = savedGeminiVoice;
-
-      updateAudioEngineUI();
-
-      const savedSchedule = localStorage.getItem(STORAGE_KEYS.AI_SCHEDULE);
-      if (savedSchedule !== null) {
-        aiScheduleHours = parseInt(savedSchedule, 10);
-        document.getElementById('ai-schedule-select').value = String(aiScheduleHours);
-      }
-      updateAIScheduleUI();
-
-      // Load cached briefing if available and recent
-      try {
-        const cached = localStorage.getItem(STORAGE_KEYS.CACHED_AI_BRIEFING);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (parsed && parsed.execSummary) {
-            currentBriefing = parsed;
-            renderBriefingUI(parsed, parsed.timestamp || 'Cached', parsed.engine || 'Cached Briefing');
-          }
-        }
-      } catch (e) { /* ignore cache parse error */ }
-    }
-    function saveGeminiApiKey() {
-      const val = document.getElementById('gemini-api-key-input').value.trim();
-      localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, val);
-      document.getElementById('api-key-btn-label').textContent = val ? 'Gemini Key Saved ✓' : 'Gemini API Key';
-      document.getElementById('api-key-drawer').classList.add('hidden');
       cachedGeminiAudioUrl = null;
       cachedGeminiAudioSignature = '';
       updateAudioEngineUI();
@@ -1170,8 +1144,158 @@ ${digestLines}`;
       updateAudioEngineUI();
       showToast('Gemini API key removed.', 'info');
     }
-    // --- Dual-Mode Realistic Audio Engine (Gemini Neural Voice + Mobile-Hardened Device Speech) ---
 
+    // --- Combined Cross-Source AI Analysis (6-Hour Token-Saving Cycle or Manual) ---
+    async function generateCombinedBriefing(isManual = false) {
+      const btn = document.getElementById('generate-ai-btn');
+      const engineBadge = document.getElementById('ai-engine-used');
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+      engineBadge.textContent = 'Synthesizing cross-source briefing...';
+
+      if (isManual && aiScheduleHours > 0) {
+        aiSecondsRemaining = aiScheduleHours * 3600;
+      }
+
+      const digestLines = sources.map(src => {
+        const topStories = articles
+          .filter(a => a.sourceId === src.id)
+          .slice(0, 3)
+          .map(a => `"${a.title}"`)
+          .join('; ');
+        return topStories ? `- ${src.name}: ${topStories}` : null;
+      }).filter(Boolean).join('\n');
+
+      const userApiKey = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+      let briefingResult = null;
+      let engineLabel = 'Smart Local Synthesis (0 Tokens)';
+
+      if (userApiKey) {
+        try {
+          const prompt = `You are a senior non-partisan news editor. Analyze these current headlines across multiple news outlets and return a JSON object with exactly three keys:
+1. "execSummary": A crisp 3-4 sentence executive summary of the top global and national stories right now.
+2. "framingComparison": A 3-4 sentence comparison of how different outlets (e.g., US cable networks like CNN/MSNBC/Fox News vs international/public broadcasters like BBC, Al Jazeera, CBC, NPR) differ in emphasis, framing, or regional focus.
+3. "keyTakeaways": An array of 4 concise bullet strings summarizing the most actionable developments.
+
+Headlines by outlet:
+${digestLines}`;
+
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "OBJECT",
+                properties: {
+                  execSummary: { type: "STRING" },
+                  framingComparison: { type: "STRING" },
+                  keyTakeaways: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                  }
+                },
+                required: ["execSummary", "framingComparison", "keyTakeaways"]
+              }
+            }
+          };
+
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${userApiKey}`;
+          const response = await fetchWithRetry(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }, 1);
+
+          if (response && response.ok) {
+            const data = await response.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (rawText) {
+              const parsed = JSON.parse(rawText);
+              if (parsed.execSummary && parsed.framingComparison) {
+                briefingResult = parsed;
+                engineLabel = 'Gemini 2.5 Flash AI';
+              }
+            }
+          }
+        } catch (err) {
+          /* Fallback to local smart synthesis */
+        }
+      }
+
+      if (!briefingResult) {
+        briefingResult = buildLocalSmartSynthesis();
+        engineLabel = 'Smart Local Synthesis (0 Tokens)';
+      }
+
+      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const fullSpeechText = buildSpeechScript(briefingResult);
+
+      currentBriefing = {
+        ...briefingResult,
+        fullSpeechText,
+        timestamp,
+        engine: engineLabel
+      };
+
+      localStorage.setItem(STORAGE_KEYS.LAST_AI_RUN, String(Date.now()));
+      localStorage.setItem(STORAGE_KEYS.CACHED_AI_BRIEFING, JSON.stringify(currentBriefing));
+
+      renderBriefingUI(currentBriefing, timestamp, engineLabel);
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-70');
+
+      if (isManual) {
+        showToast('Combined AI Briefing updated & ready for speaker playback.', 'success');
+      }
+    }
+
+    function buildSpeechScript(briefing) {
+      return [
+        'PulseCompare Cross-Source News Briefing.',
+        'Executive Summary.',
+        briefing.execSummary,
+        'Coverage and Framing Comparison.',
+        briefing.framingComparison,
+        'Key Takeaways.',
+        ...(briefing.keyTakeaways || []).map((t, i) => `Point ${i + 1}: ${t}`)
+      ].join(' ');
+    }
+
+    function buildLocalSmartSynthesis() {
+      const activeNames = sources.map(s => s.name);
+      const sampleHeadlines = articles.slice(0, 6);
+      const leadStory = sampleHeadlines[0]?.title || 'major global economic and policy developments';
+      const secondStory = sampleHeadlines[1]?.title || 'international infrastructure and technology updates';
+
+      const execSummary = `Across ${activeNames.length} monitored outlets (${activeNames.slice(0, 5).join(', ')}${activeNames.length > 5 ? ', and more' : ''}), coverage today centers on ${leadStory.toLowerCase()}, alongside ongoing developments around ${secondStory.toLowerCase()}. Both domestic policy debates and international economic resilience remain top editorial priorities across the news cycle.`;
+
+      const framingComparison = `US broadcasters (CNN, MSNBC, Fox News) place heavier emphasis on domestic legislative debates, regulatory impacts, and economic indicators, while international and public outlets (BBC News, Al Jazeera, CBC News, NPR) dedicate broader front-page space to cross-border diplomacy, climate telemetry, and global trade corridors.`;
+
+      const keyTakeaways = sampleHeadlines.slice(0, 4).map(item => `${item.sourceName}: ${item.title}.`);
+      if (keyTakeaways.length === 0) {
+        keyTakeaways.push('Add or refresh RSS feeds above to populate live cross-source takeaways.');
+      }
+
+      return { execSummary, framingComparison, keyTakeaways };
+    }
+
+    function renderBriefingUI(data, timestamp, engineLabel) {
+      document.getElementById('ai-last-updated').textContent = `Last synthesized: Today at ${timestamp}`;
+      document.getElementById('ai-engine-used').textContent = `Engine: ${engineLabel}`;
+      document.getElementById('ai-exec-summary').textContent = data.execSummary;
+      document.getElementById('ai-framing-comparison').textContent = data.framingComparison;
+
+      const listEl = document.getElementById('ai-key-takeaways');
+      listEl.innerHTML = (data.keyTakeaways || []).map(point => `
+        <li class="flex items-start gap-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
+          <span class="leading-relaxed">${escapeHTML(point)}</span>
+        </li>
+      `).join('');
+    }
+
+    // --- Dual-Mode Realistic Audio Engine (Gemini Neural Voice + Mobile-Hardened Device Speech) ---
     function onAudioEngineChange() {
       const val = document.getElementById('tts-engine-select').value;
       localStorage.setItem(STORAGE_KEYS.TTS_ENGINE, val);
@@ -1199,12 +1323,7 @@ ${digestLines}`;
       }
     }
 
-    /**
-     * Synchronously unlocks iOS Safari & Android Chrome audio pipelines inside the user's tap gesture.
-     * Mobile browsers block speechSynthesis and HTML5 Audio unless primed synchronously during onClick/onTouchEnd.
-     */
     function unlockMobileAudioSync() {
-      // 1. Unlock Web AudioContext
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (AudioCtx) {
@@ -1220,11 +1339,9 @@ ${digestLines}`;
         }
       } catch (e) { /* ignore AudioContext restriction */ }
 
-      // 2. Prime HTML5 <audio> element synchronously inside gesture
       try {
         const audioEl = document.getElementById('gemini-tts-audio');
         if (audioEl && !audioEl.src) {
-          // Tiny silent WAV data URI to bless the <audio> element for async playback after fetch
           audioEl.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
           const p = audioEl.play();
           if (p && typeof p.then === 'function') {
@@ -1233,7 +1350,6 @@ ${digestLines}`;
         }
       } catch (e) { /* ignore */ }
 
-      // 3. Prime Web Speech API synchronously inside gesture
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
@@ -1290,13 +1406,11 @@ ${digestLines}`;
         let score = 0;
         if (lang.startsWith('en')) score += 100;
         if (lang === 'en-us' || lang === 'en-gb') score += 20;
-        // Prioritize Apple Enhanced/Premium, Google Neural, and Microsoft Natural voices
         if (name.includes('natural') || name.includes('neural') || name.includes('premium') || name.includes('enhanced')) score += 60;
         if (name.includes('samantha') || name.includes('ava') || name.includes('allison') || name.includes('daniel') || name.includes('serena') || name.includes('aria') || name.includes('jenny')) score += 45;
         if (name.includes('google us english') || name.includes('google uk english')) score += 40;
         if (name.includes('siri')) score += 35;
         if (!v.localService) score += 10;
-        // Penalize robotic novelty/legacy voices
         if (name.includes('espeak') || name.includes('compact') || name.includes('fred') || name.includes('albert') || name.includes('zarvox')) score -= 80;
         return score;
       };
@@ -1321,7 +1435,6 @@ ${digestLines}`;
 
       populateVoices();
       window.speechSynthesis.onvoiceschanged = populateVoices;
-      // Extra delayed check for iOS Safari / Android Chrome async voice loading
       setTimeout(populateVoices, 400);
       setTimeout(populateVoices, 1500);
     }
@@ -1330,7 +1443,6 @@ ${digestLines}`;
       if (event) event.preventDefault();
       const audioEl = document.getElementById('gemini-tts-audio');
 
-      // Handle Pause / Resume if already active
       if (isSpeaking && !isPaused) {
         if (activeAudioMode === 'gemini' && audioEl) {
           audioEl.pause();
@@ -1353,7 +1465,6 @@ ${digestLines}`;
         return;
       }
 
-      // Synchronously unlock mobile audio inside the user gesture before any async call
       unlockMobileAudioSync();
 
       const textToRead = currentBriefing.fullSpeechText || document.getElementById('ai-exec-summary').textContent;
@@ -1363,7 +1474,6 @@ ${digestLines}`;
     function readSingleHeadline(event, text) {
       if (event) event.preventDefault();
       unlockMobileAudioSync();
-      // For quick single headlines, use instant zero-token device speech so there's zero latency
       speakWithDeviceChunks(text);
     }
 
@@ -1383,10 +1493,8 @@ ${digestLines}`;
     async function startRealisticSpeech(text) {
       const enginePref = document.getElementById('tts-engine-select')?.value || 'auto';
       const userApiKey = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
-      const effectiveKey = userApiKey || "";
       const voiceName = document.getElementById('gemini-voice-select')?.value || 'Aoede';
 
-      // Decide whether to attempt Gemini Neural Voice
       const shouldTryGemini = enginePref === 'gemini' || (enginePref === 'auto' && userApiKey.length > 0);
 
       if (shouldTryGemini) {
@@ -1423,7 +1531,7 @@ ${digestLines}`;
               }
             };
 
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${effectiveKey}`;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${userApiKey}`;
             const response = await fetchWithRetry(apiUrl, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -1473,14 +1581,9 @@ ${digestLines}`;
         }
       }
 
-      // Mode B: Mobile-Hardened Chunked Device Speech
       speakWithDeviceChunks(text);
     }
 
-    /**
-     * Splits long text into ~170-char sentence chunks and chains them sequentially.
-     * Prevents the infamous ~15-second silent cutoff bug on iOS Safari and Android Chrome.
-     */
     function speakWithDeviceChunks(text) {
       if (!('speechSynthesis' in window)) {
         showToast('Speech synthesis is not supported in this browser.', 'error');
@@ -1494,7 +1597,6 @@ ${digestLines}`;
 
       window.speechSynthesis.cancel();
 
-      // Split into natural sentences under ~180 characters
       const rawSentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
       speechChunks = [];
       rawSentences.forEach(sentence => {
@@ -1503,7 +1605,6 @@ ${digestLines}`;
         if (clean.length <= 180) {
           speechChunks.push(clean);
         } else {
-          // Break long sentences on commas or spaces
           const subParts = clean.match(/.{1,170}(?:,\s|\s|$)/g) || [clean];
           subParts.forEach(p => { if (p.trim()) speechChunks.push(p.trim()); });
         }
@@ -1689,8 +1790,8 @@ ${digestLines}`;
       view.setUint32(4, 36 + dataSize, true);
       writeString(8, 'WAVE');
       writeString(12, 'fmt ');
-      view.setUint32(16, 16, true); // PCM chunk size
-      view.setUint16(20, 1, true);  // Linear PCM format
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
       view.setUint16(22, numChannels, true);
       view.setUint32(24, sampleRate, true);
       view.setUint32(28, byteRate, true);
@@ -1703,229 +1804,6 @@ ${digestLines}`;
       new Uint8Array(buffer, 44).set(pcmBytes);
 
       return new Blob([buffer], { type: 'audio/wav' });
-    }
-
-      // Smart Local Synthesis Fallback (when standalone offline or no key provided)
-      if (!briefingResult) {
-        briefingResult = buildLocalSmartSynthesis();
-        engineLabel = 'Smart Local Synthesis (0 Tokens)';
-      }
-
-      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const fullSpeechText = [
-        'PulseCompare Cross-Source News Briefing.',
-        'Executive Summary.',
-        briefingResult.execSummary,
-        'Coverage and Framing Comparison.',
-        briefingResult.framingComparison,
-        'Key Takeaways.',
-        ...(briefingResult.keyTakeaways || []).map((t, i) => `Point ${i + 1}: ${t}`)
-      ].join(' ');
-
-      currentBriefing = {
-        ...briefingResult,
-        fullSpeechText,
-        timestamp,
-        engine: engineLabel
-      };
-
-      localStorage.setItem(STORAGE_KEYS.LAST_AI_RUN, String(Date.now()));
-      localStorage.setItem(STORAGE_KEYS.CACHED_AI_BRIEFING, JSON.stringify(currentBriefing));
-
-      renderBriefingUI(currentBriefing, timestamp, engineLabel);
-
-      btn.disabled = false;
-      btn.classList.remove('opacity-70');
-
-      if (isManual) {
-        showToast('Combined AI Briefing updated & ready for speaker playback.', 'success');
-      }
-    }
-
-    function buildLocalSmartSynthesis() {
-      const activeNames = sources.map(s => s.name);
-      const sampleHeadlines = articles.slice(0, 6);
-      const leadStory = sampleHeadlines[0]?.title || 'major global economic and policy developments';
-      const secondStory = sampleHeadlines[1]?.title || 'international infrastructure and technology updates';
-
-      const execSummary = `Across ${activeNames.length} monitored outlets (${activeNames.slice(0, 5).join(', ')}${activeNames.length > 5 ? ', and more' : ''}), coverage today centers on ${leadStory.toLowerCase()}, alongside ongoing developments around ${secondStory.toLowerCase()}. Both domestic policy debates and international economic resilience remain top editorial priorities across the news cycle.`;
-
-      const framingComparison = `US broadcasters (CNN, MSNBC, Fox News) place heavier emphasis on domestic legislative debates, regulatory impacts, and economic indicators, while international and public outlets (BBC News, Al Jazeera, CBC News, NPR) dedicate broader front-page space to cross-border diplomacy, climate telemetry, and global trade corridors.`;
-
-      const keyTakeaways = sampleHeadlines.slice(0, 4).map(item => `${item.sourceName}: ${item.title}.`);
-      if (keyTakeaways.length === 0) {
-        keyTakeaways.push('Add or refresh RSS feeds above to populate live cross-source takeaways.');
-      }
-
-      return { execSummary, framingComparison, keyTakeaways };
-    }
-
-    function renderBriefingUI(data, timestamp, engineLabel) {
-      document.getElementById('ai-last-updated').textContent = `Last synthesized: Today at ${timestamp}`;
-      document.getElementById('ai-engine-used').textContent = `Engine: ${engineLabel}`;
-      document.getElementById('ai-exec-summary').textContent = data.execSummary;
-      document.getElementById('ai-framing-comparison').textContent = data.framingComparison;
-
-      const listEl = document.getElementById('ai-key-takeaways');
-      listEl.innerHTML = (data.keyTakeaways || []).map(point => `
-        <li class="flex items-start gap-2.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
-          <span class="leading-relaxed">${escapeHTML(point)}</span>
-        </li>
-      `).join('');
-    }
-
-    // --- Text-to-Speech (TTS) Speaker Engine ---
-    function initSpeechSynthesis() {
-      if (!('speechSynthesis' in window)) {
-        document.getElementById('tts-btn-label').textContent = 'TTS Unsupported in Browser';
-        document.getElementById('tts-play-btn').disabled = true;
-        return;
-      }
-
-      const populateVoices = () => {
-        const voices = window.speechSynthesis.getVoices();
-        if (!voices || voices.length === 0) return;
-
-        // Prioritize natural English voices
-        availableVoices = voices.sort((a, b) => {
-          const aEn = a.lang.startsWith('en') ? 0 : 1;
-          const bEn = b.lang.startsWith('en') ? 0 : 1;
-          return aEn - bEn;
-        });
-
-        const select = document.getElementById('tts-voice-select');
-        const currentVal = select.value;
-        select.innerHTML = `<option value="" class="bg-slate-900">System Default Voice</option>` +
-          availableVoices.map((v, idx) =>
-            `<option value="${idx}" class="bg-slate-900">${escapeHTML(v.name)} (${v.lang})</option>`
-          ).join('');
-
-        // Auto-select a high-quality English voice if none chosen yet
-        if (!currentVal) {
-          const preferredIdx = availableVoices.findIndex(v =>
-            v.lang.startsWith('en') && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Daniel') || v.name.includes('Natural'))
-          );
-          if (preferredIdx >= 0) select.value = String(preferredIdx);
-        } else {
-          select.value = currentVal;
-        }
-      };
-
-      populateVoices();
-      window.speechSynthesis.onvoiceschanged = populateVoices;
-    }
-
-    function toggleSpeech() {
-      if (!('speechSynthesis' in window)) return;
-
-      if (isSpeaking && !isPaused) {
-        window.speechSynthesis.pause();
-        isPaused = true;
-        updateTTSControlsUI('paused');
-        return;
-      }
-
-      if (isSpeaking && isPaused) {
-        window.speechSynthesis.resume();
-        isPaused = false;
-        updateTTSControlsUI('speaking');
-        return;
-      }
-
-      const textToRead = currentBriefing.fullSpeechText || document.getElementById('ai-exec-summary').textContent;
-      speakText(textToRead);
-    }
-
-    function readSingleHeadline(text) {
-      speakText(text);
-    }
-
-    function testSpeakerAudio() {
-      speakText('PulseCompare News speaker test successful. Your AI briefing audio is ready.');
-    }
-
-    function speakText(text) {
-      if (!('speechSynthesis' in window)) {
-        showToast('Speech synthesis is not supported in this browser.', 'error');
-        return;
-      }
-
-      // Cancel any ongoing speech cleanly before starting
-      window.speechSynthesis.cancel();
-
-      const utterance = new SpeechSynthesisUtterance(text);
-      const rate = parseFloat(document.getElementById('tts-rate-select').value || '1.0');
-      const voiceIdx = document.getElementById('tts-voice-select').value;
-
-      utterance.rate = rate;
-      utterance.pitch = 1.0;
-
-      if (voiceIdx !== '' && availableVoices[parseInt(voiceIdx, 10)]) {
-        utterance.voice = availableVoices[parseInt(voiceIdx, 10)];
-      }
-
-      utterance.onstart = () => {
-        isSpeaking = true;
-        isPaused = false;
-        updateTTSControlsUI('speaking');
-      };
-
-      utterance.onend = () => {
-        isSpeaking = false;
-        isPaused = false;
-        updateTTSControlsUI('idle');
-      };
-
-      utterance.onerror = () => {
-        isSpeaking = false;
-        isPaused = false;
-        updateTTSControlsUI('idle');
-      };
-
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function stopSpeech() {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      isSpeaking = false;
-      isPaused = false;
-      updateTTSControlsUI('idle');
-    }
-
-    function onVoiceSettingChange() {
-      if (isSpeaking) {
-        // Restart current briefing with new speed/voice
-        const textToRead = currentBriefing.fullSpeechText || document.getElementById('ai-exec-summary').textContent;
-        speakText(textToRead);
-      }
-    }
-
-    function updateTTSControlsUI(state) {
-      const btnLabel = document.getElementById('tts-btn-label');
-      const stopBtn = document.getElementById('tts-stop-btn');
-      const equalizer = document.getElementById('tts-equalizer');
-      const statusText = document.getElementById('tts-status-text');
-
-      if (state === 'speaking') {
-        btnLabel.textContent = 'Pause Briefing';
-        stopBtn.disabled = false;
-        equalizer.classList.remove('hidden');
-        equalizer.classList.add('inline-flex');
-        statusText.textContent = 'Speaking briefing...';
-      } else if (state === 'paused') {
-        btnLabel.textContent = 'Resume Briefing';
-        stopBtn.disabled = false;
-        equalizer.classList.remove('hidden');
-        equalizer.classList.add('inline-flex');
-        statusText.textContent = 'Paused';
-      } else {
-        btnLabel.textContent = 'Listen to AI Briefing';
-        stopBtn.disabled = true;
-        equalizer.classList.add('hidden');
-        equalizer.classList.remove('inline-flex');
-      }
     }
 
     // --- Export Standalone HTML ---
