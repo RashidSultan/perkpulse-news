@@ -60,6 +60,18 @@
     .eq-bar:nth-child(2) { animation-delay: 0.15s; }
     .eq-bar:nth-child(3) { animation-delay: 0.3s; }
     .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+    /* Smooth scrolling & target highlight */
+    html {
+      scroll-behavior: smooth;
+    }
+    @keyframes panelHighlight {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.75); border-color: #38bdf8; }
+      70% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); border-color: #38bdf8; }
+      100% { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); border-color: #1e293b; }
+    }
+    .highlight-pulse {
+      animation: panelHighlight 1.6s ease-out;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -109,22 +121,34 @@
 
         <!-- Right Controls: RSS Timer, Refresh, Add Source, Export -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>Next RSS pull: <strong id="rss-countdown" class="font-mono text-white">59:59</strong></span>
-          </div>
-
-          <button id="refresh-feeds-btn" onclick="fetchAllFeeds(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-white text-xs font-semibold border border-slate-700 transition cursor-pointer">
-            <svg id="refresh-icon" class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            <span>Refresh Feeds</span>
+          <!-- Top Quick-Jump to AI Analysis -->
+          <button onclick="jumpToAIAnalysis()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-bold border border-indigo-400/40 shadow-md shadow-indigo-600/20 transition cursor-pointer">
+            <svg class="w-4 h-4 text-indigo-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+            <span>Jump to AI Analysis</span>
           </button>
 
-          <button onclick="openSourceModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white text-xs font-semibold shadow-md shadow-sky-600/20 transition cursor-pointer">
+          <!-- Top Mini Audio Quick-Play Trigger -->
+          <button id="top-tts-btn" onclick="toggleSpeech(event)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-slate-950 text-xs font-bold shadow-md shadow-sky-500/20 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            <span id="top-tts-label">Listen Now</span>
+          </button>
+
+          <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>RSS: <strong id="rss-countdown" class="font-mono text-white">59:59</strong></span>
+          </div>
+
+          <button id="refresh-feeds-btn" onclick="fetchAllFeeds(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-white text-xs font-semibold border border-slate-700 transition cursor-pointer">
+            <svg id="refresh-icon" class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden sm:inline">Refresh</span>
+          </button>
+
+          <button onclick="openSourceModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-sky-300 text-xs font-semibold border border-slate-700 transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span>Add Source</span>
           </button>
 
-          <button onclick="downloadStandaloneHTML()" title="Save standalone HTML file for offline or GitHub Pages" class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-medium border border-slate-700/80 transition cursor-pointer">
+          <button onclick="downloadStandaloneHTML()" title="Save standalone HTML file for offline or GitHub Pages" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-medium border border-slate-700/80 transition cursor-pointer">
             <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             <span>Download HTML</span>
           </button>
@@ -175,7 +199,7 @@
     </section>
 
     <!-- Bottom Combined AI Analysis & Audio Briefing Panel -->
-    <section id="ai-briefing-section" class="rounded-2xl bg-gradient-to-b from-slate-900 to-[#0c1220] border border-slate-800 shadow-2xl overflow-hidden">
+    <section id="ai-analysis-section" class="scroll-mt-24 rounded-2xl bg-gradient-to-b from-slate-900 to-[#0c1220] border border-slate-800 shadow-2xl overflow-hidden transition-all">
       
       <!-- Panel Header & Token-Saving Controls -->
       <div class="p-5 sm:p-6 border-b border-slate-800/90 bg-slate-900/60">
@@ -240,99 +264,99 @@
       </div>
 
       <!-- Audio Speaker & Voice Control Bar -->
-      <div class="px-5 sm:px-6 py-3.5 bg-[#0e1526] border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Primary Speaker Button -->
-          <button id="tts-play-btn" onclick="toggleSpeech()" class="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-sky-500/20 transition cursor-pointer">
-            <svg id="tts-speaker-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
-            </svg>
-            <span id="tts-btn-label">Listen to AI Briefing</span>
-          </button>
+      <div class="px-5 sm:px-6 py-4 bg-[#0e1526] border-b border-slate-800/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Primary Speaker Button -->
+            <button id="tts-play-btn" onclick="toggleSpeech(event)" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-sky-500/20 transition cursor-pointer">
+              <svg id="tts-speaker-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+              </svg>
+              <span id="tts-btn-label">Listen to AI Briefing</span>
+            </button>
 
-          <!-- Stop Button -->
-          <button id="tts-stop-btn" onclick="stopSpeech()" disabled class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
-            <svg class="w-4 h-4 text-rose-400" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-            <span>Stop</span>
-          </button>
+            <!-- Stop Button -->
+            <button id="tts-stop-btn" onclick="stopSpeech()" disabled class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+              <svg class="w-4 h-4 text-rose-400" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+              <span>Stop</span>
+            </button>
 
-          <!-- Test Sound Button -->
-          <button onclick="testSpeakerAudio()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium border border-slate-700/80 transition cursor-pointer" title="Verify browser speech synthesis audio output">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
-            <span>Test Sound</span>
-          </button>
+            <!-- Test Sound Button -->
+            <button onclick="testSpeakerAudio(event)" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium border border-slate-700/80 transition cursor-pointer" title="Verify mobile/desktop audio output">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+              <span>Test Sound</span>
+            </button>
 
-          <!-- Live Equalizer Indicator -->
-          <div id="tts-equalizer" class="hidden items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/30">
-            <div class="flex items-end gap-0.5 h-4">
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
+            <!-- Live Equalizer & Progress Indicator -->
+            <div id="tts-equalizer" class="hidden items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/30">
+              <div class="flex items-end gap-0.5 h-4">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </div>
+              <span id="tts-status-text" class="text-xs font-semibold text-sky-300">Speaking...</span>
             </div>
-            <span id="tts-status-text" class="text-xs font-semibold text-sky-300">Speaking briefing...</span>
+          </div>
+
+          <!-- Dual-Mode Engine, Voice & Speed Selectors -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <!-- Audio Mode Selector -->
+            <div class="flex items-center gap-1.5 bg-slate-900 border border-indigo-500/40 rounded-xl px-2.5 py-1.5">
+              <label for="tts-engine-select" class="text-indigo-300 font-semibold">Engine:</label>
+              <select id="tts-engine-select" onchange="onAudioEngineChange()" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer">
+                <option value="auto" class="bg-slate-900">Auto (Gemini Neural if Key Set)</option>
+                <option value="gemini" class="bg-slate-900">Gemini Studio Neural Voice</option>
+                <option value="device" class="bg-slate-900">Device Enhanced Voice (0 Tokens)</option>
+              </select>
+            </div>
+
+            <!-- Gemini Studio Voice Preset Selector -->
+            <div id="gemini-voice-wrapper" class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
+              <label for="gemini-voice-select" class="text-slate-400">Gemini Voice:</label>
+              <select id="gemini-voice-select" onchange="onVoiceSettingChange()" class="bg-transparent text-sky-300 font-semibold focus:outline-none cursor-pointer">
+                <option value="Aoede" class="bg-slate-900">Aoede (Warm & Natural)</option>
+                <option value="Kore" class="bg-slate-900">Kore (Clear News Anchor)</option>
+                <option value="Puck" class="bg-slate-900">Puck (Upbeat & Conversational)</option>
+                <option value="Charon" class="bg-slate-900">Charon (Deep & Authoritative)</option>
+                <option value="Fenrir" class="bg-slate-900">Fenrir (Energetic & Expressive)</option>
+              </select>
+            </div>
+
+            <!-- Device Voice Fallback Selector -->
+            <div id="device-voice-wrapper" class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 max-w-[210px]">
+              <label for="tts-voice-select" class="text-slate-400 shrink-0">Device:</label>
+              <select id="tts-voice-select" onchange="onVoiceSettingChange()" class="bg-transparent text-slate-200 font-medium truncate focus:outline-none cursor-pointer w-full">
+                <option value="" class="bg-slate-900">Best Enhanced Voice</option>
+              </select>
+            </div>
+
+            <!-- Playback Speed -->
+            <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
+              <label for="tts-rate-select" class="text-slate-400">Speed:</label>
+              <select id="tts-rate-select" onchange="onVoiceSettingChange()" class="bg-transparent text-slate-200 font-semibold focus:outline-none cursor-pointer">
+                <option value="0.9" class="bg-slate-900">0.9x</option>
+                <option value="1.0" selected class="bg-slate-900">1.0x</option>
+                <option value="1.15" class="bg-slate-900">1.15x</option>
+                <option value="1.35" class="bg-slate-900">1.35x</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        <!-- Speed & Voice Selectors -->
-        <div class="flex flex-wrap items-center gap-2.5 text-xs">
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
-            <label for="tts-rate-select" class="text-slate-400">Speed:</label>
-            <select id="tts-rate-select" onchange="onVoiceSettingChange()" class="bg-transparent text-slate-200 font-semibold focus:outline-none cursor-pointer">
-              <option value="0.9" class="bg-slate-900">0.9x</option>
-              <option value="1.0" selected class="bg-slate-900">1.0x</option>
-              <option value="1.25" class="bg-slate-900">1.25x</option>
-              <option value="1.5" class="bg-slate-900">1.5x</option>
-            </select>
+        <!-- Active Audio Engine Status Banner -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
+          <div class="flex items-center gap-2">
+            <span id="audio-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-800/90 text-slate-300 border border-slate-700/80 font-medium">
+              Ready — Tap Listen Now (Mobile-Unlocked Audio)
+            </span>
           </div>
-
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 max-w-[230px]">
-            <label for="tts-voice-select" class="text-slate-400 shrink-0">Voice:</label>
-            <select id="tts-voice-select" onchange="onVoiceSettingChange()" class="bg-transparent text-slate-200 font-medium truncate focus:outline-none cursor-pointer w-full">
-              <option value="" class="bg-slate-900">System Default Voice</option>
-            </select>
-          </div>
+          <span class="text-slate-500">Tip: On iPhone/Android, make sure your physical ringer/silent switch is off for audio playback.</span>
         </div>
       </div>
 
-      <!-- Structured AI Analysis Output -->
-      <div id="ai-content-body" class="p-5 sm:p-6">
-        <div class="flex items-center justify-between text-xs text-slate-400 mb-4 pb-3 border-b border-slate-800/60">
-          <span id="ai-last-updated">Last synthesized: Waiting for headlines...</span>
-          <span id="ai-engine-used" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">Engine: Ready</span>
-        </div>
-
-        <div id="ai-briefing-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Column 1: Executive Summary -->
-          <div class="lg:col-span-1 bg-slate-950/60 rounded-xl p-5 border border-slate-800/80 space-y-3">
-            <div class="flex items-center gap-2 text-sky-400 font-bold text-sm uppercase tracking-wider">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"/></svg>
-              <h3>Executive Summary</h3>
-            </div>
-            <p id="ai-exec-summary" class="text-sm text-slate-300 leading-relaxed">
-              Loading news feeds to generate your unified cross-source executive briefing...
-            </p>
-          </div>
-
-          <!-- Column 2: Coverage & Framing Comparison -->
-          <div class="lg:col-span-1 bg-slate-950/60 rounded-xl p-5 border border-slate-800/80 space-y-3">
-            <div class="flex items-center gap-2 text-amber-400 font-bold text-sm uppercase tracking-wider">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
-              <h3>Coverage & Framing Comparison</h3>
-            </div>
-            <p id="ai-framing-comparison" class="text-sm text-slate-300 leading-relaxed">
-              Comparing editorial focus and regional angles across CNN, MSNBC, Fox News, BBC, Al Jazeera, CBC, and NPR...
-            </p>
-          </div>
-
-          <!-- Column 3: Key Takeaways -->
-          <div class="lg:col-span-1 bg-slate-950/60 rounded-xl p-5 border border-slate-800/80 space-y-3">
-            <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm uppercase tracking-wider">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              <h3>Key Takeaways</h3>
-            </div>
-            <ul id="ai-key-takeaways" class="space-y-2.5 text-sm text-slate-300">
-              <li class="flex items-start gap-2">
+      <!-- Hidden HTML5 Audio Element for Gemini Neural Studio Voice Playback -->
+      <audio id="gemini-tts-audio" playsinline preload="none" class="hidden"></audio>
                 <span class="text-emerald-400 mt-1">•</span>
                 <span>Aggregating top headlines from all active sources...</span>
               </li>
@@ -847,7 +871,7 @@
               <span>Read Full Story</span>
               <span aria-hidden="true">↗</span>
             </a>
-            <button onclick="readSingleHeadline('${escapeAttr(art.sourceName)}: ${escapeAttr(art.title)}')" title="Listen to this headline" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-800/80 transition cursor-pointer">
+            <button onclick="readSingleHeadline(event, '${escapeAttr(art.sourceName)}: ${escapeAttr(art.title)}')" title="Listen to this headline" class="p-2 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-800/80 transition cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
             </button>
           </div>
@@ -1042,33 +1066,644 @@ ${digestLines}`;
                 execSummary: { type: "STRING" },
                 framingComparison: { type: "STRING" },
                 keyTakeaways: {
-                  type: "ARRAY",
-                  items: { type: "STRING" }
+    const STORAGE_KEYS = {
+      SOURCES: 'pulsecompare_sources_v1',
+      GEMINI_KEY: 'pulsecompare_gemini_key_v1',
+      AI_SCHEDULE: 'pulsecompare_ai_schedule_v1',
+      LAST_AI_RUN: 'pulsecompare_last_ai_run_v1',
+      CACHED_AI_BRIEFING: 'pulsecompare_cached_briefing_v1',
+      TTS_ENGINE: 'pulsecompare_tts_engine_v1',
+      GEMINI_VOICE: 'pulsecompare_gemini_voice_v1'
+    };
+    // Speech & Neural Audio State
+    let availableVoices = [];
+    let isSpeaking = false;
+    let isPaused = false;
+    let activeAudioMode = 'device'; // 'gemini' or 'device'
+    let unlockedAudioCtx = null;
+    let speechChunks = [];
+    let currentChunkIndex = 0;
+    let speechSessionId = 0;
+    let cachedGeminiAudioUrl = null;
+    let cachedGeminiAudioSignature = '';
+
+    // --- Initialization ---
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedSettings();
+      initSpeechSynthesis();
+      setupGeminiAudioListeners();
+      renderSourcePills();
+      startTimers();
+      fetchAllFeeds(false);
+    });
+
+    function jumpToAIAnalysis() {
+      const section = document.getElementById('ai-analysis-section');
+      if (!section) return;
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      section.classList.remove('highlight-pulse');
+      void section.offsetWidth; // trigger reflow to restart animation
+      section.classList.add('highlight-pulse');
+    }
+
+    function loadPersistedSettings() {
+      try {
+        const savedSources = localStorage.getItem(STORAGE_KEYS.SOURCES);
+        sources = savedSources ? JSON.parse(savedSources) : [...DEFAULT_SOURCES];
+      } catch (e) {
+        sources = [...DEFAULT_SOURCES];
+      }
+
+      const savedKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
+      const keyInput = document.getElementById('gemini-api-key-input');
+      if (keyInput && savedKey) {
+        keyInput.value = savedKey;
+        document.getElementById('api-key-btn-label').textContent = 'Gemini Key Saved ✓';
+      }
+
+      const savedEngine = localStorage.getItem(STORAGE_KEYS.TTS_ENGINE) || 'auto';
+      const engineSelect = document.getElementById('tts-engine-select');
+      if (engineSelect) engineSelect.value = savedEngine;
+
+      const savedGeminiVoice = localStorage.getItem(STORAGE_KEYS.GEMINI_VOICE) || 'Aoede';
+      const gVoiceSelect = document.getElementById('gemini-voice-select');
+      if (gVoiceSelect) gVoiceSelect.value = savedGeminiVoice;
+
+      updateAudioEngineUI();
+
+      const savedSchedule = localStorage.getItem(STORAGE_KEYS.AI_SCHEDULE);
+      if (savedSchedule !== null) {
+        aiScheduleHours = parseInt(savedSchedule, 10);
+        document.getElementById('ai-schedule-select').value = String(aiScheduleHours);
+      }
+      updateAIScheduleUI();
+
+      // Load cached briefing if available and recent
+      try {
+        const cached = localStorage.getItem(STORAGE_KEYS.CACHED_AI_BRIEFING);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && parsed.execSummary) {
+            currentBriefing = parsed;
+            renderBriefingUI(parsed, parsed.timestamp || 'Cached', parsed.engine || 'Cached Briefing');
+          }
+        }
+      } catch (e) { /* ignore cache parse error */ }
+    }
+    function saveGeminiApiKey() {
+      const val = document.getElementById('gemini-api-key-input').value.trim();
+      localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, val);
+      document.getElementById('api-key-btn-label').textContent = val ? 'Gemini Key Saved ✓' : 'Gemini API Key';
+      document.getElementById('api-key-drawer').classList.add('hidden');
+      cachedGeminiAudioUrl = null;
+      cachedGeminiAudioSignature = '';
+      updateAudioEngineUI();
+      showToast(val ? 'Gemini API key saved — Neural Studio Voice enabled!' : 'API key cleared.', 'success');
+    }
+
+    function clearGeminiApiKey() {
+      document.getElementById('gemini-api-key-input').value = '';
+      localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
+      document.getElementById('api-key-btn-label').textContent = 'Gemini API Key';
+      cachedGeminiAudioUrl = null;
+      cachedGeminiAudioSignature = '';
+      updateAudioEngineUI();
+      showToast('Gemini API key removed.', 'info');
+    }
+    // --- Dual-Mode Realistic Audio Engine (Gemini Neural Voice + Mobile-Hardened Device Speech) ---
+
+    function onAudioEngineChange() {
+      const val = document.getElementById('tts-engine-select').value;
+      localStorage.setItem(STORAGE_KEYS.TTS_ENGINE, val);
+      updateAudioEngineUI();
+      if (isSpeaking) {
+        stopSpeech();
+      }
+    }
+
+    function updateAudioEngineUI() {
+      const enginePref = document.getElementById('tts-engine-select')?.value || 'auto';
+      const hasKey = !!(localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+      const badge = document.getElementById('audio-mode-badge');
+      const geminiVoiceWrap = document.getElementById('gemini-voice-wrapper');
+      const deviceVoiceWrap = document.getElementById('device-voice-wrapper');
+
+      const willUseGemini = enginePref === 'gemini' || (enginePref === 'auto' && hasKey);
+
+      if (willUseGemini) {
+        geminiVoiceWrap?.classList.remove('hidden');
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-400"></span> Ready: Gemini Neural Studio Voice (${document.getElementById('gemini-voice-select')?.value || 'Aoede'})`;
+      } else {
+        deviceVoiceWrap?.classList.remove('hidden');
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Ready: Device Enhanced Voice (0 Tokens — Add Gemini Key for Studio Voice)`;
+      }
+    }
+
+    /**
+     * Synchronously unlocks iOS Safari & Android Chrome audio pipelines inside the user's tap gesture.
+     * Mobile browsers block speechSynthesis and HTML5 Audio unless primed synchronously during onClick/onTouchEnd.
+     */
+    function unlockMobileAudioSync() {
+      // 1. Unlock Web AudioContext
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!unlockedAudioCtx) unlockedAudioCtx = new AudioCtx();
+          if (unlockedAudioCtx.state === 'suspended') {
+            unlockedAudioCtx.resume();
+          }
+          const buffer = unlockedAudioCtx.createBuffer(1, 1, 22050);
+          const source = unlockedAudioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(unlockedAudioCtx.destination);
+          source.start(0);
+        }
+      } catch (e) { /* ignore AudioContext restriction */ }
+
+      // 2. Prime HTML5 <audio> element synchronously inside gesture
+      try {
+        const audioEl = document.getElementById('gemini-tts-audio');
+        if (audioEl && !audioEl.src) {
+          // Tiny silent WAV data URI to bless the <audio> element for async playback after fetch
+          audioEl.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+          const p = audioEl.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => { audioEl.pause(); audioEl.currentTime = 0; }).catch(() => {});
+          }
+        }
+      } catch (e) { /* ignore */ }
+
+      // 3. Prime Web Speech API synchronously inside gesture
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const primer = new SpeechSynthesisUtterance(' ');
+          primer.volume = 0;
+          primer.rate = 10;
+          window.speechSynthesis.speak(primer);
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    function setupGeminiAudioListeners() {
+      const audioEl = document.getElementById('gemini-tts-audio');
+      if (!audioEl) return;
+
+      audioEl.addEventListener('play', () => {
+        if (activeAudioMode === 'gemini') {
+          isSpeaking = true;
+          isPaused = false;
+          updateTTSControlsUI('speaking', 'Playing via Gemini Neural Voice');
+        }
+      });
+
+      audioEl.addEventListener('pause', () => {
+        if (activeAudioMode === 'gemini' && !audioEl.ended && isSpeaking) {
+          isPaused = true;
+          updateTTSControlsUI('paused', 'Paused (Gemini Neural Voice)');
+        }
+      });
+
+      audioEl.addEventListener('ended', () => {
+        if (activeAudioMode === 'gemini') {
+          isSpeaking = false;
+          isPaused = false;
+          updateTTSControlsUI('idle');
+        }
+      });
+
+      audioEl.addEventListener('error', () => {
+        if (activeAudioMode === 'gemini' && isSpeaking) {
+          showToast('Gemini audio playback interrupted — switching to Device Enhanced Voice.', 'info');
+          const textToRead = currentBriefing.fullSpeechText || document.getElementById('ai-exec-summary').textContent;
+          speakWithDeviceChunks(textToRead);
+        }
+      });
+    }
+
+    function initSpeechSynthesis() {
+      if (!('speechSynthesis' in window)) return;
+
+      const scoreVoiceNaturalness = (v) => {
+        const name = (v.name || '').toLowerCase();
+        const lang = (v.lang || '').toLowerCase();
+        let score = 0;
+        if (lang.startsWith('en')) score += 100;
+        if (lang === 'en-us' || lang === 'en-gb') score += 20;
+        // Prioritize Apple Enhanced/Premium, Google Neural, and Microsoft Natural voices
+        if (name.includes('natural') || name.includes('neural') || name.includes('premium') || name.includes('enhanced')) score += 60;
+        if (name.includes('samantha') || name.includes('ava') || name.includes('allison') || name.includes('daniel') || name.includes('serena') || name.includes('aria') || name.includes('jenny')) score += 45;
+        if (name.includes('google us english') || name.includes('google uk english')) score += 40;
+        if (name.includes('siri')) score += 35;
+        if (!v.localService) score += 10;
+        // Penalize robotic novelty/legacy voices
+        if (name.includes('espeak') || name.includes('compact') || name.includes('fred') || name.includes('albert') || name.includes('zarvox')) score -= 80;
+        return score;
+      };
+
+      const populateVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || voices.length === 0) return;
+
+        availableVoices = [...voices].sort((a, b) => scoreVoiceNaturalness(b) - scoreVoiceNaturalness(a));
+
+        const select = document.getElementById('tts-voice-select');
+        const currentVal = select.value;
+        select.innerHTML = `<option value="" class="bg-slate-900">Best Enhanced Voice (${escapeHTML(availableVoices[0]?.name || 'Auto')})</option>` +
+          availableVoices.map((v, idx) =>
+            `<option value="${idx}" class="bg-slate-900">${escapeHTML(v.name)} (${v.lang})</option>`
+          ).join('');
+
+        if (currentVal !== '') {
+          select.value = currentVal;
+        }
+      };
+
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+      // Extra delayed check for iOS Safari / Android Chrome async voice loading
+      setTimeout(populateVoices, 400);
+      setTimeout(populateVoices, 1500);
+    }
+
+    function toggleSpeech(event) {
+      if (event) event.preventDefault();
+      const audioEl = document.getElementById('gemini-tts-audio');
+
+      // Handle Pause / Resume if already active
+      if (isSpeaking && !isPaused) {
+        if (activeAudioMode === 'gemini' && audioEl) {
+          audioEl.pause();
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.pause();
+        }
+        isPaused = true;
+        updateTTSControlsUI('paused');
+        return;
+      }
+
+      if (isSpeaking && isPaused) {
+        if (activeAudioMode === 'gemini' && audioEl) {
+          audioEl.play().catch(() => {});
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.resume();
+        }
+        isPaused = false;
+        updateTTSControlsUI('speaking');
+        return;
+      }
+
+      // Synchronously unlock mobile audio inside the user gesture before any async call
+      unlockMobileAudioSync();
+
+      const textToRead = currentBriefing.fullSpeechText || document.getElementById('ai-exec-summary').textContent;
+      startRealisticSpeech(textToRead);
+    }
+
+    function readSingleHeadline(event, text) {
+      if (event) event.preventDefault();
+      unlockMobileAudioSync();
+      // For quick single headlines, use instant zero-token device speech so there's zero latency
+      speakWithDeviceChunks(text);
+    }
+
+    function testSpeakerAudio(event) {
+      if (event) event.preventDefault();
+      unlockMobileAudioSync();
+      const testLine = 'PulseCompare News audio check. Your mobile and desktop briefing voice is working.';
+      const enginePref = document.getElementById('tts-engine-select')?.value || 'auto';
+      const hasKey = !!(localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+      if (enginePref === 'gemini' || (enginePref === 'auto' && hasKey)) {
+        startRealisticSpeech(testLine);
+      } else {
+        speakWithDeviceChunks(testLine);
+      }
+    }
+
+    async function startRealisticSpeech(text) {
+      const enginePref = document.getElementById('tts-engine-select')?.value || 'auto';
+      const userApiKey = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+      const effectiveKey = userApiKey || "";
+      const voiceName = document.getElementById('gemini-voice-select')?.value || 'Aoede';
+
+      // Decide whether to attempt Gemini Neural Voice
+      const shouldTryGemini = enginePref === 'gemini' || (enginePref === 'auto' && userApiKey.length > 0);
+
+      if (shouldTryGemini) {
+        if (enginePref === 'gemini' && !userApiKey) {
+          showToast('Add your Gemini API key in the panel above to use Gemini Studio Voice — falling back to Device Voice.', 'info');
+          speakWithDeviceChunks(text);
+          return;
+        }
+
+        activeAudioMode = 'gemini';
+        isSpeaking = true;
+        isPaused = false;
+        updateTTSControlsUI('loading', `Generating Gemini Neural Voice (${voiceName})...`);
+
+        const signature = `${voiceName}::${text}`;
+        const audioEl = document.getElementById('gemini-tts-audio');
+        const rate = parseFloat(document.getElementById('tts-rate-select')?.value || '1.0');
+
+        try {
+          let playableUrl = cachedGeminiAudioSignature === signature ? cachedGeminiAudioUrl : null;
+
+          if (!playableUrl) {
+            const payload = {
+              contents: [{
+                parts: [{ text: `Read this news briefing clearly, warmly, and naturally like a broadcast news anchor:\n\n${text}` }]
+              }],
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName }
+                  }
                 }
-              },
-              required: ["execSummary", "framingComparison", "keyTakeaways"]
+              }
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${effectiveKey}`;
+            const response = await fetchWithRetry(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }, 1);
+
+            if (!response || !response.ok) {
+              throw new Error('Gemini TTS request failed');
             }
+
+            const result = await response.json();
+            const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            const audioData = part?.inlineData?.data;
+            const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+
+            if (!audioData) {
+              throw new Error('No inline audio returned');
+            }
+
+            if (mimeType.startsWith('audio/L16') || mimeType.includes('pcm')) {
+              const rateMatch = mimeType.match(/rate=(\d+)/);
+              const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+              const pcmBuffer = base64ToArrayBuffer(audioData);
+              const pcm16 = new Int16Array(pcmBuffer);
+              const wavBlob = pcmToWav(pcm16, sampleRate);
+              playableUrl = URL.createObjectURL(wavBlob);
+            } else {
+              const rawBytes = base64ToArrayBuffer(audioData);
+              const audioBlob = new Blob([rawBytes], { type: mimeType });
+              playableUrl = URL.createObjectURL(audioBlob);
+            }
+
+            if (cachedGeminiAudioUrl) URL.revokeObjectURL(cachedGeminiAudioUrl);
+            cachedGeminiAudioUrl = playableUrl;
+            cachedGeminiAudioSignature = signature;
+          }
+
+          audioEl.src = playableUrl;
+          audioEl.playbackRate = rate;
+          await audioEl.play();
+          updateTTSControlsUI('speaking', `Playing via Gemini Neural Voice (${voiceName})`);
+          return;
+        } catch (err) {
+          showToast('Gemini Neural Voice unavailable — falling back to Device Enhanced Voice.', 'info');
+          speakWithDeviceChunks(text);
+          return;
+        }
+      }
+
+      // Mode B: Mobile-Hardened Chunked Device Speech
+      speakWithDeviceChunks(text);
+    }
+
+    /**
+     * Splits long text into ~170-char sentence chunks and chains them sequentially.
+     * Prevents the infamous ~15-second silent cutoff bug on iOS Safari and Android Chrome.
+     */
+    function speakWithDeviceChunks(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis is not supported in this browser.', 'error');
+        updateTTSControlsUI('idle');
+        return;
+      }
+
+      activeAudioMode = 'device';
+      speechSessionId++;
+      const mySession = speechSessionId;
+
+      window.speechSynthesis.cancel();
+
+      // Split into natural sentences under ~180 characters
+      const rawSentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+      speechChunks = [];
+      rawSentences.forEach(sentence => {
+        const clean = sentence.replace(/\s+/g, ' ').trim();
+        if (!clean) return;
+        if (clean.length <= 180) {
+          speechChunks.push(clean);
+        } else {
+          // Break long sentences on commas or spaces
+          const subParts = clean.match(/.{1,170}(?:,\s|\s|$)/g) || [clean];
+          subParts.forEach(p => { if (p.trim()) speechChunks.push(p.trim()); });
+        }
+      });
+
+      if (speechChunks.length === 0) {
+        updateTTSControlsUI('idle');
+        return;
+      }
+
+      currentChunkIndex = 0;
+      isSpeaking = true;
+      isPaused = false;
+
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length > 0 && availableVoices.length === 0) {
+        availableVoices = voices;
+      }
+
+      const voiceIdx = document.getElementById('tts-voice-select')?.value;
+      const chosenVoice = (voiceIdx !== '' && availableVoices[parseInt(voiceIdx, 10)])
+        ? availableVoices[parseInt(voiceIdx, 10)]
+        : (availableVoices[0] || null);
+      const rate = parseFloat(document.getElementById('tts-rate-select')?.value || '1.0');
+
+      const speakNextChunk = () => {
+        if (mySession !== speechSessionId) return;
+        if (currentChunkIndex >= speechChunks.length) {
+          isSpeaking = false;
+          isPaused = false;
+          updateTTSControlsUI('idle');
+          return;
+        }
+
+        const chunkText = speechChunks[currentChunkIndex];
+        const utterance = new SpeechSynthesisUtterance(chunkText);
+        utterance.rate = rate;
+        utterance.pitch = 1.0;
+        if (chosenVoice) utterance.voice = chosenVoice;
+
+        utterance.onstart = () => {
+          if (mySession !== speechSessionId) return;
+          isSpeaking = true;
+          isPaused = false;
+          updateTTSControlsUI(
+            'speaking',
+            `Playing via Device Voice (${currentChunkIndex + 1}/${speechChunks.length})`
+          );
+        };
+
+        utterance.onend = () => {
+          if (mySession !== speechSessionId) return;
+          currentChunkIndex++;
+          speakNextChunk();
+        };
+
+        utterance.onerror = (e) => {
+          if (mySession !== speechSessionId) return;
+          if (e.error === 'interrupted' || e.error === 'canceled') return;
+          currentChunkIndex++;
+          if (currentChunkIndex < speechChunks.length) {
+            speakNextChunk();
+          } else {
+            isSpeaking = false;
+            isPaused = false;
+            updateTTSControlsUI('idle');
+            showToast('Device audio blocked — check that your phone is not on Silent/Mute.', 'info');
           }
         };
 
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${effectiveKey}`;
-        const response = await fetchWithRetry(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        }, 2);
+        window.speechSynthesis.speak(utterance);
+      };
 
-        if (response && response.ok) {
-          const data = await response.json();
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (rawText) {
-            briefingResult = JSON.parse(rawText);
-            engineLabel = userApiKey ? 'Gemini 3 Flash (BYOK)' : 'Gemini 3 Flash AI';
-          }
-        }
-      } catch (err) {
-        // Gracefully fall back to local synthesis if offline or no API key in standalone HTML
+      speakNextChunk();
+    }
+
+    function stopSpeech() {
+      speechSessionId++;
+      isSpeaking = false;
+      isPaused = false;
+
+      const audioEl = document.getElementById('gemini-tts-audio');
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.currentTime = 0;
       }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      updateTTSControlsUI('idle');
+    }
+
+    function onVoiceSettingChange() {
+      const gVoice = document.getElementById('gemini-voice-select')?.value;
+      if (gVoice) localStorage.setItem(STORAGE_KEYS.GEMINI_VOICE, gVoice);
+      updateAudioEngineUI();
+
+      if (isSpeaking) {
+        const audioEl = document.getElementById('gemini-tts-audio');
+        const rate = parseFloat(document.getElementById('tts-rate-select')?.value || '1.0');
+        if (activeAudioMode === 'gemini' && audioEl && !audioEl.paused) {
+          audioEl.playbackRate = rate;
+        } else {
+          const textToRead = currentBriefing.fullSpeechText || document.getElementById('ai-exec-summary').textContent;
+          startRealisticSpeech(textToRead);
+        }
+      }
+    }
+
+    function updateTTSControlsUI(state, customStatus = '') {
+      const btnLabel = document.getElementById('tts-btn-label');
+      const topBtnLabel = document.getElementById('top-tts-label');
+      const stopBtn = document.getElementById('tts-stop-btn');
+      const equalizer = document.getElementById('tts-equalizer');
+      const statusText = document.getElementById('tts-status-text');
+      const modeBadge = document.getElementById('audio-mode-badge');
+
+      if (state === 'loading') {
+        btnLabel.textContent = 'Generating Audio...';
+        if (topBtnLabel) topBtnLabel.textContent = 'Loading...';
+        stopBtn.disabled = false;
+        equalizer.classList.remove('hidden');
+        equalizer.classList.add('inline-flex');
+        statusText.textContent = customStatus || 'Preparing natural voice...';
+        if (modeBadge && customStatus) {
+          modeBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-400 animate-ping"></span> ${escapeHTML(customStatus)}`;
+        }
+      } else if (state === 'speaking') {
+        btnLabel.textContent = 'Pause Briefing';
+        if (topBtnLabel) topBtnLabel.textContent = 'Pause Audio';
+        stopBtn.disabled = false;
+        equalizer.classList.remove('hidden');
+        equalizer.classList.add('inline-flex');
+        statusText.textContent = customStatus || 'Speaking briefing...';
+        if (modeBadge && customStatus) {
+          modeBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span> ${escapeHTML(customStatus)}`;
+        }
+      } else if (state === 'paused') {
+        btnLabel.textContent = 'Resume Briefing';
+        if (topBtnLabel) topBtnLabel.textContent = 'Resume Audio';
+        stopBtn.disabled = false;
+        equalizer.classList.remove('hidden');
+        equalizer.classList.add('inline-flex');
+        statusText.textContent = customStatus || 'Paused';
+      } else {
+        btnLabel.textContent = 'Listen to AI Briefing';
+        if (topBtnLabel) topBtnLabel.textContent = 'Listen Now';
+        stopBtn.disabled = true;
+        equalizer.classList.add('hidden');
+        equalizer.classList.remove('inline-flex');
+        updateAudioEngineUI();
+      }
+    }
+
+    // --- PCM16 to WAV Converter for Gemini Native TTS ---
+    function base64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function pcmToWav(pcm16IntArray, sampleRate = 24000) {
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+      const blockAlign = (numChannels * bitsPerSample) / 8;
+      const dataSize = pcm16IntArray.byteLength;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeString = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true); // PCM chunk size
+      view.setUint16(20, 1, true);  // Linear PCM format
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeString(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      const pcmBytes = new Uint8Array(pcm16IntArray.buffer);
+      new Uint8Array(buffer, 44).set(pcmBytes);
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
 
       // Smart Local Synthesis Fallback (when standalone offline or no key provided)
       if (!briefingResult) {
